@@ -3,12 +3,13 @@
 /**
  * Dashboard panel for go-live activation and the regular share (lib/activation.ts):
  *  - profile submitted but not live → the 3 steps (join Lura NCS, follow, share)
- *  - live and a share is due        → "share our post" reminder; it can be skipped a
- *                                     limited number of times, then sharing is compulsory
+ *  - live and a share is due        → "Become an Ambassador for Lura" reminder; it can
+ *                                     always be skipped (sharers enter the monthly lucky draw)
+ *  Before sharing, the member picks their State and Language and gets the matching poster.
  */
 import { useCallback, useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { CheckCircle, Clock, ExternalLink, Rocket, Share2, Megaphone, X, Download, Upload, Hourglass, AlertCircle } from "lucide-react";
+import { CheckCircle, Clock, ExternalLink, Rocket, Megaphone, X, Download, Upload, Hourglass, AlertCircle, Gift } from "lucide-react";
 
 type Promo = { category: string; title: string; mediaUrl: string; shareText?: string; nextChangeAt: string };
 type Activation = {
@@ -21,11 +22,11 @@ type Activation = {
   followed: string[];
   shareDue: boolean;
   promo: Promo | null;
+  promoStates: string[];
+  promoLanguages: string[];
   ncsSiteUrl: string;
   socialLinks: { name: string; url: string }[];
-  days: { activation: number; ncs: number; allDone: number; shareReminder: number; shareFreeze: number; maxSkips: number };
-  skipsLeft: number;
-  freezeAt: string | null;
+  days: { activation: number; ncs: number; allDone: number; shareReminder: number };
   profileId: string | null;
   shareProof: ShareProof | null;
 };
@@ -75,7 +76,7 @@ async function personalisePoster(mediaUrl: string, profileId: string, link: stri
     const pad = Math.round(band * 0.14);
     ctx.fillStyle = "#d4af37";
     ctx.font = `bold ${Math.round(band * 0.2)}px sans-serif`;
-    ctx.fillText("Lura Tamil Matrimony", pad, h + pad + band * 0.18);
+    ctx.fillText("Lura Matrimony", pad, h + pad + band * 0.18);
     ctx.fillStyle = "#ffffff";
     ctx.font = `bold ${Math.round(band * 0.17)}px monospace`;
     ctx.fillText(`Ref: ${profileId}`, pad, h + pad + band * 0.45);
@@ -110,11 +111,56 @@ function ProofStatus({ proof }: { proof: ShareProof | null }) {
   return null;
 }
 
+type Pick = { state: string; language: string };
+const PICK_KEY = "lura-share-pick";
+const query = (p: Pick) => `?${new URLSearchParams({ state: p.state, language: p.language })}`;
+
+/** Monthly lucky draw note (Lura notes 03-12-2025). */
+function LuckyDrawNote() {
+  return (
+    <p className="flex items-start gap-1.5 rounded-lg bg-[#d4af37]/10 px-3 py-2 text-xs text-[#7a5b00]">
+      <Gift size={13} className="mt-0.5 shrink-0" />
+      <span>
+        <strong>Monthly lucky draw:</strong> members who share our content take part in the lucky draw every month.
+        If you skip, you are not eligible for that draw.
+      </span>
+    </p>
+  );
+}
+
+/** The member's State and Language — asked before sharing, so the matching poster is given. */
+function PickStateLanguage({
+  pick, states, languages, onChange,
+}: {
+  pick: Pick; states: string[]; languages: string[]; onChange: (p: Pick) => void;
+}) {
+  const cls = "w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm focus:border-[#7a1f2b] focus:outline-none";
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <label className="text-xs font-semibold text-slate-700">
+        Your State
+        <select value={pick.state} onChange={(e) => onChange({ ...pick, state: e.target.value })} className={`mt-1 ${cls}`}>
+          <option value="">Select state</option>
+          {states.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </label>
+      <label className="text-xs font-semibold text-slate-700">
+        Your Language
+        <select value={pick.language} onChange={(e) => onChange({ ...pick, language: e.target.value })} className={`mt-1 ${cls}`}>
+          <option value="">Select language</option>
+          {languages.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </label>
+    </div>
+  );
+}
+
 /** The personalised poster / video, the share buttons and the screenshot upload. */
 function PromoShare({
-  promo, profileId, proof, onUploaded,
+  promo, profileId, proof, onUploaded, pick, states, languages, onPick,
 }: {
   promo: Promo | null; profileId: string | null; proof: ShareProof | null; onUploaded: () => void;
+  pick: Pick; states: string[]; languages: string[]; onPick: (p: Pick) => void;
 }) {
   const [opened, setOpened] = useState(false);
   const [poster, setPoster] = useState<{ blob: Blob; url: string } | null>(null);
@@ -137,30 +183,74 @@ function PromoShare({
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [promo?.mediaUrl, video, profileId, link]);
 
+  const picked = !!pick.state && !!pick.language;
+  if (!picked) {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-slate-600">First tell us your State and Language — we&apos;ll give you the poster for them.</p>
+        <PickStateLanguage pick={pick} states={states} languages={languages} onChange={onPick} />
+      </div>
+    );
+  }
   if (!promo) {
-    return <p className="text-xs text-slate-500">The admin hasn&apos;t added a poster or video to share yet.</p>;
+    return (
+      <div className="space-y-2">
+        <PickStateLanguage pick={pick} states={states} languages={languages} onChange={onPick} />
+        <p className="text-xs text-slate-500">The admin hasn&apos;t added a poster or video to share yet.</p>
+      </div>
+    );
   }
   const text = [promo.shareText || promo.title, link].filter(Boolean).join("\n");
   const fileName = `lura-${(promo.category || "post").toLowerCase()}-${profileId ?? ""}`;
 
-  // Share the personalised poster (or the video) where the phone allows it — e.g. to a
-  // WhatsApp status; otherwise open WhatsApp with the message and personal link.
-  const share = async () => {
-    setOpened(true);
+  // The personalised poster (or the video) as a file the phone can share
+  const mediaFile = async (): Promise<File | null> => {
     try {
-      let file: File | null = null;
-      if (poster) file = new File([poster.blob], `${fileName}.jpg`, { type: "image/jpeg" });
-      else if (promo.mediaUrl) {
+      if (poster) return new File([poster.blob], `${fileName}.jpg`, { type: "image/jpeg" });
+      if (promo.mediaUrl) {
         const blob = await fetch(promo.mediaUrl).then((r) => (r.ok ? r.blob() : null));
-        if (blob) file = new File([blob], `${fileName}.${blob.type.split("/")[1] || "jpg"}`, { type: blob.type });
+        if (blob) return new File([blob], `${fileName}.${blob.type.split("/")[1] || "jpg"}`, { type: blob.type });
       }
-      if (file && typeof navigator !== "undefined" && "canShare" in navigator && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text });
-        return;
-      }
-    } catch { /* fall back to the WhatsApp link */ }
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    } catch { /* not shareable as a file */ }
+    return null;
   };
+  // Share sheet with the file (pick WhatsApp → My status, or Instagram); false if the phone can't
+  const shareFile = async (withText: boolean) => {
+    const file = await mediaFile();
+    if (!file || typeof navigator === "undefined" || !("canShare" in navigator) || !navigator.canShare({ files: [file] })) return false;
+    try {
+      await navigator.share(withText ? { files: [file], text } : { files: [file] });
+    } catch { /* closed the share sheet */ }
+    return true;
+  };
+  const download = () => {
+    const a = document.createElement("a");
+    a.href = poster?.url ?? promo.mediaUrl;
+    a.download = `${fileName}.jpg`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.click();
+  };
+  const open = (url: string) => window.open(url, "_blank", "noopener");
+
+  const channels: { key: string; label: string; cls: string; go: () => Promise<void> }[] = [
+    {
+      key: "status", label: "WhatsApp Status", cls: "bg-green-600 hover:bg-green-700",
+      go: async () => { if (!(await shareFile(true))) { download(); open(`https://wa.me/?text=${encodeURIComponent(text)}`); } },
+    },
+    {
+      key: "groups", label: "WhatsApp Groups", cls: "bg-emerald-700 hover:bg-emerald-800",
+      go: async () => { if (!(await shareFile(true))) open(`https://wa.me/?text=${encodeURIComponent(text)}`); },
+    },
+    {
+      key: "instagram", label: "Instagram", cls: "bg-gradient-to-r from-fuchsia-600 to-orange-500 hover:opacity-90",
+      go: async () => { if (!(await shareFile(false))) { download(); open("https://www.instagram.com/"); } },
+    },
+    {
+      key: "facebook", label: "Facebook", cls: "bg-[#1877f2] hover:bg-[#1465d0]",
+      go: async () => { open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}&quote=${encodeURIComponent(promo.shareText || promo.title)}`); },
+    },
+  ];
 
   const upload = async () => {
     if (!shot) return;
@@ -169,6 +259,8 @@ function PromoShare({
     try {
       const form = new FormData();
       form.append("file", shot);
+      form.append("state", pick.state);
+      form.append("language", pick.language);
       const res = await fetch("/api/share-proof", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Upload failed"); return; }
@@ -185,6 +277,7 @@ function PromoShare({
 
   return (
     <div className="space-y-3">
+      <PickStateLanguage pick={pick} states={states} languages={languages} onChange={onPick} />
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
         {video ? (
           <video src={promo.mediaUrl} controls className="max-h-72 w-full bg-black object-contain" />
@@ -202,17 +295,22 @@ function PromoShare({
       <ProofStatus proof={proof} />
 
       <ol className="space-y-1 text-xs text-slate-600">
-        <li><strong>1.</strong> Tap <em>Share on WhatsApp</em> and post it as your <strong>WhatsApp status</strong> (and to your groups).</li>
-        <li><strong>2.</strong> Open your status, take a <strong>screenshot</strong> showing our post, and upload it below.</li>
+        <li><strong>1.</strong> Share it on <strong>WhatsApp Status</strong>, <strong>WhatsApp Groups</strong>, <strong>Instagram</strong> or <strong>Facebook</strong>.</li>
+        <li><strong>2.</strong> Take a <strong>screenshot</strong> showing our post, and upload it below.</li>
       </ol>
 
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {channels.map((c) => (
+          <button
+            key={c.key}
+            onClick={() => { setOpened(true); c.go(); }}
+            className={`rounded-lg px-3 py-2 text-xs font-bold text-white ${c.cls}`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-2">
-        <button
-          onClick={share}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white hover:bg-green-700"
-        >
-          <Share2 size={13} /> Share on WhatsApp
-        </button>
         {poster && (
           <a
             href={poster.url}
@@ -227,7 +325,7 @@ function PromoShare({
 
       <div className={`rounded-lg border border-dashed p-3 ${opened || pending ? "border-slate-300" : "border-slate-200 opacity-60"}`}>
         <label className="mb-2 block text-xs font-semibold text-slate-700">
-          {pending ? "Upload a different screenshot (optional)" : "Screenshot of your WhatsApp status"}
+          {pending ? "Upload a different screenshot (optional)" : "Screenshot of your share"}
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <input
@@ -273,19 +371,34 @@ export function ActivationPanel() {
   const [error, setError] = useState("");
   const [ncsId, setNcsId] = useState("");
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const [pick, setPick] = useState<Pick>({ state: "", language: "" });
 
-  const load = useCallback(async () => {
-    const res = await fetch("/api/activation");
+  const load = useCallback(async (p: Pick) => {
+    const res = await fetch(`/api/activation${query(p)}`);
     if (res.ok) setData(await res.json());
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let saved: Pick = { state: "", language: "" };
+    try { saved = { ...saved, ...JSON.parse(localStorage.getItem(PICK_KEY) ?? "{}") }; } catch { /* none saved */ }
+    setPick(saved);
+    load(saved);
+  }, [load]);
+  const choose = (p: Pick) => {
+    setPick(p);
+    try { localStorage.setItem(PICK_KEY, JSON.stringify(p)); } catch { /* private mode */ }
+    if (p.state && p.language) load(p);
+  };
+  const promoProps = {
+    pick, onPick: choose, states: data?.promoStates ?? [], languages: data?.promoLanguages ?? [],
+    onUploaded: () => load(pick),
+  };
 
 
   const submit = async (task: string, extra: Record<string, unknown> = {}) => {
     setBusy(task);
     setError("");
     try {
-      const res = await fetch("/api/activation", {
+      const res = await fetch(`/api/activation${query(pick)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ task, ...extra }),
@@ -388,54 +501,35 @@ export function ActivationPanel() {
             )}
           </Step>
 
-          <Step n={3} title="Share our post" done={data.tasks.share}>
-            <PromoShare promo={data.promo} profileId={data.profileId} proof={data.shareProof} onUploaded={() => load()} />
+          <Step n={3} title="Become an Ambassador for Lura — share our post" done={data.tasks.share}>
+            <PromoShare promo={data.promo} profileId={data.profileId} proof={data.shareProof} {...promoProps} />
           </Step>
         </div>
       </div>
     );
   }
 
-  // ── Live: regular share reminder (can be skipped) ──
+  // ── Live: regular share reminder (Skip is always allowed) ──
   if (data.live && data.shareDue) {
-    const canSkip = data.skipsLeft > 0;
     return (
       <div className="rounded-2xl border-2 border-green-200 bg-white p-5">
         <div className="mb-3 flex items-start gap-3">
           <Megaphone size={20} className="mt-0.5 shrink-0 text-green-600" />
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-slate-900">Please share our post</p>
-            <p className="text-sm text-slate-600">
-              {canSkip ? (
-                <>
-                  Help other families find Lura — post this as your WhatsApp status. You can skip {data.skipsLeft} more
-                  time{data.skipsLeft !== 1 ? "s" : ""}; after that, sharing is required to keep your profile live.
-                </>
-              ) : (
-                <strong className="text-red-700">
-                  Sharing is now required — post this as your WhatsApp status to keep your profile live.
-                </strong>
-              )}
-              {data.freezeAt && (
-                <span className="mt-1 block text-xs text-slate-500">
-                  Without a share, your profile is paused on {fmtDate(data.freezeAt)}.
-                </span>
-              )}
-            </p>
+            <p className="font-bold text-slate-900">Become an Ambassador for Lura</p>
+            <p className="text-sm text-slate-600">To keep your profile active, you will need to share content.</p>
           </div>
-{canSkip && (
-            <button
-              onClick={() => submit("skip")}
-              disabled={busy !== null}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 disabled:opacity-50"
-              title={`Skip for now — ${data.skipsLeft} skip${data.skipsLeft !== 1 ? "s" : ""} left`}
-            >
-              <X size={13} /> Skip ({data.skipsLeft} left)
-            </button>
-          )}
+          <button
+            onClick={() => submit("skip")}
+            disabled={busy !== null}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+          >
+            <X size={13} /> Skip
+          </button>
         </div>
         {error && <p className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
-        <PromoShare promo={data.promo} profileId={data.profileId} proof={data.shareProof} onUploaded={() => load()} />
+        <div className="mb-3"><LuckyDrawNote /></div>
+        <PromoShare promo={data.promo} profileId={data.profileId} proof={data.shareProof} {...promoProps} />
       </div>
     );
   }

@@ -42,7 +42,7 @@ export default function NotFound() {
 
       {/* Decorative */}
       <p className="mt-16 font-serif text-sm italic text-neutral-300">
-        &ldquo;Lura-வின் துணையுடன் உங்கள் வாழ்க்கைத் துணை.&rdquo;
+        &ldquo;Lura will help you find your life partner.&rdquo;
       </p>
     </div>
   );

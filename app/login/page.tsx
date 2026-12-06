@@ -132,7 +132,7 @@ function LoginContent() {
 
         {/* Decorative tagline */}
         <p className="mt-6 text-center font-serif text-xs italic text-[#b09880]">
-          &ldquo;Lura-வின் துணையுடன் உங்கள் வாழ்க்கைத் துணை.&rdquo;
+          &ldquo;Lura will help you find your life partner.&rdquo;
         </p>
       </div>
     </div>

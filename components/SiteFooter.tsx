@@ -48,7 +48,7 @@ export function SiteFooter({ supportPhone }: { supportPhone?: string }) {
 
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 md:flex-row">
           <p className="font-serif text-sm italic text-white/40">
-            &ldquo;Lura-வின் துணையுடன் உங்கள் வாழ்க்கைத் துணை.&rdquo;
+            &ldquo;Lura will help you find your life partner.&rdquo;
           </p>
           <p className="text-xs text-white/40">© 2026 Lura Tamil Matrimony. All rights reserved.</p>
         </div>

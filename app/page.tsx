@@ -145,15 +145,15 @@ function HeroPreview() {
 // ── Data ──────────────────────────────────────────────────────────────────────
 const steps = [
   { step: "01", icon: PenTool,        label: "Register Free",   desc: "Create your profile in minutes with your family details." },
-  { step: "02", icon: Search,         label: "Browse Profiles", desc: "District, Age and Caste based search." },
+  { step: "02", icon: Search,         label: "Browse Profiles", desc: "State, District, Age and Caste based search." },
   { step: "03", icon: HeartHandshake, label: "Connect",         desc: "Send your proposal — when the family accepts, you can connect with them." },
 ];
 
 const highlights = [
-  "District, Age & Caste search",
+  "State, District, Age & Caste search",
   "Family-first matrimony",
   "Privacy protected",
-  "For Tamil families across India",
+  "For Indians across the globe",
 ];
 
 // Fees are set in Admin Settings and loaded from /api/public/site-info.
@@ -221,18 +221,18 @@ export default function HomePage() {
             <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#7a1f2b]/15 bg-white/70 px-4 py-1.5 shadow-sm backdrop-blur dark:bg-neutral-100/70">
               <Heart size={13} className="shrink-0 fill-[#7a1f2b] text-[#7a1f2b]" />
               <span className="break-words text-[11px] font-semibold text-[#7a1f2b] sm:text-xs">
-                இந்தியாவைச் சார்ந்த  தமிழர்களுக்கான திருமண தகவல் மையம்
+                A matrimonial information center for Indians across the globe
               </span>
             </div>
 
             <h1 className="mt-6 text-[1.6rem] font-extrabold leading-[1.4] text-[#7a1f2b] sm:text-4xl sm:leading-[1.3] xl:text-[2.6rem] xl:leading-[1.3]">
-              Lura-வின் துணையுடன்{" "}
-              <span className="mt-1 block text-[#9a7400] dark:text-[#d4af37]">உங்கள் வாழ்க்கைத் துணை.</span>
+              Lura will help you{" "}
+              <span className="mt-1 block text-[#9a7400] dark:text-[#d4af37]">find your life partner.</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-xl text-base text-neutral-600 sm:text-lg lg:mx-0">
-              District, Age and Caste based search, and a family-first matrimony
-              experience for Tamil families across India.
+              State, District, Age and Caste based search, and a family-first matrimony
+              experience for Indians across the globe.
             </p>
 
             {/* CTAs */}
@@ -449,7 +449,7 @@ export default function HomePage() {
               <ul className="mt-5 space-y-2 text-sm text-neutral-600">
                 <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-[#7a1f2b]" /><span><strong className="text-neutral-800">Initial Payment</strong> sends your proposal to the bride&apos;s family.</span></li>
                 <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-[#7a1f2b]" /><span><strong className="text-neutral-800">Final Payment</strong>, after she accepts, shares names and contact details with both families.</span></li>
-                <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-[#7a1f2b]" /><span>Pay by UPI, Google Pay, PayTm or bank transfer, then enter your transaction ID. Our team verifies every payment.</span></li>
+                <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-[#7a1f2b]" /><span>Pay securely online — UPI, Google Pay, PhonePe, cards, net banking or wallets. Your payment is confirmed instantly.</span></li>
               </ul>
 
               <p className="mt-5 rounded-2xl bg-[#faf7f2] px-4 py-3 text-xs leading-relaxed text-neutral-600 dark:bg-neutral-200">
@@ -474,7 +474,7 @@ export default function HomePage() {
             </span>
             <h2 className="mt-6 text-3xl font-extrabold text-white md:text-4xl">Ready to Find Your Match?</h2>
             <p className="mt-4 text-base text-white/75 md:text-lg">
-              Join Tamil families on Lura. Register free today and start your journey.
+              Join families on Lura. Register free today and start your journey.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link

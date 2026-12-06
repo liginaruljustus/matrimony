@@ -18,7 +18,7 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: "Lura Tamil Matrimony",
-  description: "A family-first matrimony service for Tamil families across India — district, age and caste based search, with privacy at every step. 100% free for brides.",
+  description: "A matrimonial information center for Indians across the globe — state, district, age and caste based search, with privacy at every step. 100% free for brides.",
 };
 
 export default function RootLayout({

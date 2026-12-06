@@ -2,17 +2,20 @@
  * Go-live activation and the sharing rule.
  *
  *  - A newly submitted profile is not listed straight away: it goes live after
- *    `activationDays` (default 60).
+ *    `activationDays` (default 15).
  *  - Three Dashboard tasks bring that forward:
- *      1. join Lura NCS and enter the Lura NCS user ID  → live after `activationNcsDays` (45)
+ *      1. join Lura NCS and enter the Lura NCS user ID  → live after `activationNcsDays` (7)
  *      2. follow our WhatsApp channel / social pages
  *      3. share the current poster or video
  *    All three done → live after `activationAllDoneDays` (0 = straight away).
  *  - Until the profile is live the member can't browse or send proposals.
- *  - Once live, a reminder asks them to share the current poster every
- *    `shareReminderDays` (10). They may skip it `shareMaxSkips` times (2); the
- *    next reminder can't be skipped — they must share it (WhatsApp status). With no
- *    share for `shareFreezeDays` (30) the profile is auto-frozen (lib/autoFreeze.ts).
+ *  - Once live, a reminder asks them to share our content every
+ *    `shareReminderDays` (7) — "Become an Ambassador for Lura". It can always be
+ *    skipped; only members who share take part in the monthly lucky draw.
+ *  - Auto-freeze for not sharing is off unless `shareFreezeEnabled` is switched on
+ *    (then: no share for `shareFreezeDays` → frozen, lib/autoFreeze.ts).
+ *  - Posters can be tagged with a State and a Language; the member picks theirs
+ *    before sharing and gets the matching poster (blank = any).
  *
  * Profiles that went live before this rule existed have no `liveAt` and stay live.
  */
@@ -21,7 +24,17 @@ import { SettingsModel } from "@/lib/models";
 const DAY_MS = 24 * 3600 * 1000;
 
 export type SocialLink = { name: string; url: string };
-export type PromoItem  = { category: string; title: string; mediaUrl: string; shareText?: string };
+export type PromoItem  = {
+  category: string; title: string; mediaUrl: string; shareText?: string;
+  state?: string;     // blank = every state
+  language?: string;  // blank = every language
+};
+
+/** Languages a member can pick before sharing (posters are tagged with one). */
+export const PROMO_LANGUAGES = [
+  "Tamil", "English", "Hindi", "Malayalam", "Telugu", "Kannada", "Marathi", "Bengali",
+  "Gujarati", "Punjabi", "Odia", "Urdu", "Assamese", "Konkani",
+];
 
 export type ActivationSettings = {
   activationEnabled: boolean;
@@ -33,20 +46,22 @@ export type ActivationSettings = {
   promoItems: PromoItem[];
   promoRotateDays: number;
   shareReminderDays: number;
+  shareFreezeEnabled: boolean;
   shareFreezeDays: number;
-  shareMaxSkips: number;
+  shareMaxSkips: number;   // no longer enforced — Skip is unlimited
 };
 
 export const ACTIVATION_DEFAULTS: ActivationSettings = {
   activationEnabled: true,
-  activationDays: 60,
-  activationNcsDays: 45,
+  activationDays: 15,
+  activationNcsDays: 7,
   activationAllDoneDays: 0,
   ncsSiteUrl: "https://loorancsc.in",
   socialLinks: [],
   promoItems: [],
   promoRotateDays: 5,
-  shareReminderDays: 10,
+  shareReminderDays: 7,
+  shareFreezeEnabled: false,
   shareFreezeDays: 30,
   shareMaxSkips: 2,
 };
@@ -110,9 +125,23 @@ export function computeLiveAt(
   return at;
 }
 
-/** The poster / video to share right now — the list rotates every promoRotateDays. */
-export function currentPromo(s: ActivationSettings, now = new Date()): (PromoItem & { index: number; nextChangeAt: Date }) | null {
-  const items = (s.promoItems ?? []).filter((p) => p?.mediaUrl || p?.title);
+const same = (a?: string | null, b?: string | null) => (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+
+/**
+ * The poster / video to share right now — the list rotates every promoRotateDays.
+ * With a state / language, only posters for that state (or every state) and that
+ * language (or every language) are used; if none match, all posters are used.
+ */
+export function currentPromo(
+  s: ActivationSettings,
+  now = new Date(),
+  pick: { state?: string | null; language?: string | null } = {},
+): (PromoItem & { index: number; nextChangeAt: Date }) | null {
+  const all = (s.promoItems ?? []).filter((p) => p?.mediaUrl || p?.title);
+  const matching = all.filter((p) =>
+    (!p.state || !pick.state || same(p.state, pick.state)) &&
+    (!p.language || !pick.language || same(p.language, pick.language)));
+  const items = matching.length ? matching : all;
   if (!items.length) return null;
   const period = Math.max(1, s.promoRotateDays) * DAY_MS;
   const slot = Math.floor(now.getTime() / period);
@@ -135,8 +164,8 @@ export function shareDue(
   return now.getTime() - new Date(shareClockFrom).getTime() >= s.shareReminderDays * DAY_MS;
 }
 
-/** When the profile auto-freezes if no share is made. */
+/** When the profile auto-freezes if no share is made (null while auto-freeze is off). */
 export function freezeDate(shareClockFrom: Date | string | null | undefined, s: ActivationSettings) {
-  if (!shareClockFrom) return null;
+  if (!shareClockFrom || !s.shareFreezeEnabled) return null;
   return new Date(new Date(shareClockFrom).getTime() + s.shareFreezeDays * DAY_MS);
 }

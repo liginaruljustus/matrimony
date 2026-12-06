@@ -69,16 +69,16 @@ export async function GET() {
       bankAccountHolder:     settings.bankAccountHolder     ?? DEFAULTS.bankAccountHolder,
       groomFreezeDays:       settings.groomFreezeDays       ?? 90,
       activationEnabled:     settings.activationEnabled     ?? true,
-      activationDays:        settings.activationDays        ?? 60,
-      activationNcsDays:     settings.activationNcsDays     ?? 45,
+      activationDays:        settings.activationDays        ?? 15,
+      activationNcsDays:     settings.activationNcsDays     ?? 7,
       activationAllDoneDays: settings.activationAllDoneDays ?? 0,
       ncsSiteUrl:            settings.ncsSiteUrl            ?? "https://loorancsc.in",
       socialLinks:           settings.socialLinks           ?? [],
       promoItems:            settings.promoItems            ?? [],
       promoRotateDays:       settings.promoRotateDays       ?? 5,
-      shareReminderDays:     settings.shareReminderDays     ?? 10,
+      shareReminderDays:     settings.shareReminderDays     ?? 7,
+      shareFreezeEnabled:    settings.shareFreezeEnabled    ?? false,
       shareFreezeDays:       settings.shareFreezeDays       ?? 30,
-      shareMaxSkips:         settings.shareMaxSkips         ?? 2,
       brideFreezeDays:       settings.brideFreezeDays       ?? 60,
       pdfDownloadEnabled:    settings.pdfDownloadEnabled    ?? true,
       pdfCompanyName:        settings.pdfCompanyName        ?? DEFAULTS.pdfCompanyName,
@@ -146,13 +146,13 @@ export async function PUT(request: Request) {
     // Go-live activation & sharing
     const days = (v: unknown, def: number, min = 1) => Math.max(min, Math.min(3650, Math.round(Number(v)) || def));
     if ("activationEnabled"     in body) allowed.activationEnabled     = Boolean(body.activationEnabled);
-    if ("activationDays"        in body) allowed.activationDays        = days(body.activationDays, 60);
-    if ("activationNcsDays"     in body) allowed.activationNcsDays     = days(body.activationNcsDays, 45, 0);
+    if ("activationDays"        in body) allowed.activationDays        = days(body.activationDays, 15);
+    if ("activationNcsDays"     in body) allowed.activationNcsDays     = days(body.activationNcsDays, 7, 0);
     if ("activationAllDoneDays" in body) allowed.activationAllDoneDays = days(body.activationAllDoneDays, 0, 0);
     if ("promoRotateDays"       in body) allowed.promoRotateDays       = days(body.promoRotateDays, 5);
-    if ("shareReminderDays"     in body) allowed.shareReminderDays     = days(body.shareReminderDays, 10);
+    if ("shareReminderDays"     in body) allowed.shareReminderDays     = days(body.shareReminderDays, 7);
+    if ("shareFreezeEnabled"    in body) allowed.shareFreezeEnabled    = Boolean(body.shareFreezeEnabled);
     if ("shareFreezeDays"       in body) allowed.shareFreezeDays       = days(body.shareFreezeDays, 30);
-    if ("shareMaxSkips"         in body) allowed.shareMaxSkips         = Math.max(0, Math.min(10, Math.round(Number(body.shareMaxSkips)) || 0));
     if ("ncsSiteUrl"            in body) allowed.ncsSiteUrl            = String(body.ncsSiteUrl ?? "").trim().slice(0, 200);
     const cleanUrl = (u: unknown) => {
       const v = String(u ?? "").trim().slice(0, 500);
@@ -171,6 +171,8 @@ export async function PUT(request: Request) {
           title:     String(it?.title ?? "").trim().slice(0, 120),
           mediaUrl:  cleanUrl(it?.mediaUrl),
           shareText: String(it?.shareText ?? "").trim().slice(0, 500),
+          state:     String(it?.state ?? "").trim().slice(0, 60),
+          language:  String(it?.language ?? "").trim().slice(0, 30),
         }))
         .filter((it: any) => it.mediaUrl || it.title)
         .slice(0, 50);

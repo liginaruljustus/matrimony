@@ -1,6 +1,7 @@
 /**
- * GET  /api/activation — the member's go-live status, their three tasks, the
- *                        links to follow and the poster/video to share now.
+ * GET  /api/activation[?state=&language=] — the member's go-live status, their
+ *        three tasks, the links to follow and the poster/video to share now
+ *        (the one for their State and Language, when given).
  * POST /api/activation — complete a task:
  *        { task: "ncs",    ncsUserId }      joined Lura NCS
  *        { task: "follow", followed: [...] } followed every listed channel/page
@@ -12,8 +13,15 @@ import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel, UserModel } from "@/lib/models";
 import {
-  getActivationSettings, computeLiveAt, currentPromo, isLive, shareDue, tasksDone, freezeDate,
+  getActivationSettings, computeLiveAt, currentPromo, isLive, shareDue, tasksDone, PROMO_LANGUAGES,
 } from "@/lib/activation";
+import { STATES } from "@/lib/districts";
+
+type Pick = { state?: string | null; language?: string | null };
+const pickFrom = (url: string): Pick => {
+  const q = new URL(url).searchParams;
+  return { state: q.get("state")?.slice(0, 60) || null, language: q.get("language")?.slice(0, 30) || null };
+};
 import { latestShareProof } from "@/lib/shareProof";
 
 async function load(userId: string) {
@@ -26,7 +34,7 @@ async function load(userId: string) {
   return { profile, user, settings, proof };
 }
 
-function view({ profile, user, settings, proof }: Awaited<ReturnType<typeof load>>) {
+function view({ profile, user, settings, proof }: Awaited<ReturnType<typeof load>>, pick: Pick = {}) {
   const now = new Date();
   const submitted = !!profile?.isLocked || profile?.profileStatus === "APPROVED" || profile?.profileStatus === "PENDING_APPROVAL";
   const live = isLive(profile, now);
@@ -40,14 +48,14 @@ function view({ profile, user, settings, proof }: Awaited<ReturnType<typeof load
     followed: profile?.activation?.followed ?? [],
     lastSharedAt: user?.lastSharedAt ?? null,
     shareDue: live && shareDue(user?.shareClockFrom ?? profile?.liveAt ?? profile?.approvalDate, settings, now, user?.shareSnoozedUntil),
-    // Skips left before sharing becomes compulsory, and when the profile would freeze
-    skipsLeft: Math.max(0, settings.shareMaxSkips - (user?.shareSkipCount ?? 0)),
-    freezeAt: freezeDate(user?.shareClockFrom ?? profile?.liveAt ?? profile?.approvalDate, settings),
     profileId: user?.profileId ?? null,
     shareProof: proof
       ? { status: proof.status, rejectReason: proof.rejectReason ?? null, createdAt: proof.createdAt, clicks: proof.clicks ?? 0 }
       : null,
-    promo: currentPromo(settings, now),
+    promo: currentPromo(settings, now, pick),
+    // State / Language the member picks before sharing
+    promoStates: [...STATES].sort((a, b) => a.localeCompare(b)),
+    promoLanguages: PROMO_LANGUAGES,
     ncsSiteUrl: settings.ncsSiteUrl,
     socialLinks: settings.socialLinks,
     days: {
@@ -55,17 +63,15 @@ function view({ profile, user, settings, proof }: Awaited<ReturnType<typeof load
       ncs: settings.activationNcsDays,
       allDone: settings.activationAllDoneDays,
       shareReminder: settings.shareReminderDays,
-      shareFreeze: settings.shareFreezeDays,
-      maxSkips: settings.shareMaxSkips,
     },
   };
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
   await connectToDatabase();
-  return Response.json(view(await load(session.user.id)));
+  return Response.json(view(await load(session.user.id), pickFrom(req.url)));
 }
 
 export async function POST(req: Request) {
@@ -86,21 +92,15 @@ export async function POST(req: Request) {
   const now = new Date();
   const set: Record<string, unknown> = {};
 
-  // Skip the share reminder — allowed shareMaxSkips times per period; it comes
-  // back after another shareReminderDays. After that, sharing is compulsory.
+  // Skip the share reminder — always allowed; it comes back after another
+  // shareReminderDays. (Skippers are not eligible for the monthly lucky draw.)
   if (task === "skip") {
     const skips = state.user?.shareSkipCount ?? 0;
-    if (skips >= settings.shareMaxSkips) {
-      return Response.json(
-        { error: "You can't skip this time. Please share our post as your WhatsApp status to keep your profile live." },
-        { status: 400 },
-      );
-    }
     await UserModel.updateOne(
       { _id: session.user.id },
       { $set: { shareSkipCount: skips + 1, shareSnoozedUntil: new Date(now.getTime() + settings.shareReminderDays * 24 * 3600 * 1000) } },
     );
-    return Response.json({ ok: true, ...view(await load(session.user.id)) });
+    return Response.json({ ok: true, ...view(await load(session.user.id), pickFrom(req.url)) });
   }
 
   if (task === "ncs") {
@@ -135,5 +135,5 @@ export async function POST(req: Request) {
   }
 
   await ProfileModel.updateOne({ _id: profile._id }, { $set: set });
-  return Response.json({ ok: true, ...view(await load(session.user.id)) });
+  return Response.json({ ok: true, ...view(await load(session.user.id), pickFrom(req.url)) });
 }

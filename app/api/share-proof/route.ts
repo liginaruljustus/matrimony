@@ -53,7 +53,10 @@ export async function POST(req: Request) {
     ).end(buffer);
   });
 
-  const promo = currentPromo(settings);
+  const promo = currentPromo(settings, new Date(), {
+    state:    String(form?.get("state") ?? "").slice(0, 60) || null,
+    language: String(form?.get("language") ?? "").slice(0, 30) || null,
+  });
   const fields = {
     profileId:     user?.profileId ?? "",
     purpose:       isLive(profile) ? "REGULAR" : "ACTIVATION",

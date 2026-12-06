@@ -172,6 +172,7 @@ export function Navbar() {
   const isAdmin     = session?.user?.role === "ADMIN";
 
   const groomLinks = [
+    { href: "/dashboard",        label: "Home" },
     { href: "/profiles",         label: "Browse Brides" },
     { href: "/favorites",        label: "Favourites" },
     { href: "/payment/first",    label: "Initial Payment" },
@@ -181,6 +182,7 @@ export function Navbar() {
   ];
 
   const brideLinks = [
+    { href: "/dashboard",    label: "Home" },
     { href: "/bride-inbox",  label: "Proposals" },
     { href: "/accepted",     label: "Accepted" },
     { href: "/contact-details", label: "Contacts" },

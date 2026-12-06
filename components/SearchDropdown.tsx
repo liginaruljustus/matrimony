@@ -8,9 +8,11 @@ type Props = {
   options: readonly string[];
   placeholder?: string;
   className?: string;
+  /** "contains" (default) matches anywhere; "prefix" lists only options that start with the text, A–Z. */
+  match?: "contains" | "prefix";
 };
 
-export function SearchDropdown({ value, onChange, options, placeholder, className }: Props) {
+export function SearchDropdown({ value, onChange, options, placeholder, className, match = "contains" }: Props) {
   const [query, setQuery] = useState(value ?? "");
   const [open, setOpen] = useState(false);
   // Tracks whether the user has typed/selected locally — once they have, we
@@ -34,8 +36,14 @@ export function SearchDropdown({ value, onChange, options, placeholder, classNam
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options.slice(0, 40);
+    if (match === "prefix") {
+      return options
+        .filter((o) => o.toLowerCase().startsWith(q))
+        .sort((a, b) => a.localeCompare(b))
+        .slice(0, 40);
+    }
     return options.filter((o) => o.toLowerCase().includes(q)).slice(0, 40);
-  }, [query, options]);
+  }, [query, options, match]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     userEditedRef.current = true;

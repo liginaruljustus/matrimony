@@ -52,11 +52,11 @@ type Settings = {
   activationAllDoneDays: number;
   ncsSiteUrl: string;
   socialLinks: { name: string; url: string }[];
-  promoItems: { category: string; title: string; mediaUrl: string; shareText?: string }[];
+  promoItems: { category: string; title: string; mediaUrl: string; shareText?: string; state?: string; language?: string }[];
   promoRotateDays: number;
   shareReminderDays: number;
+  shareFreezeEnabled: boolean;
   shareFreezeDays: number;
-  shareMaxSkips: number;
   // PDF document settings
   pdfDownloadEnabled: boolean;
   pdfCompanyName: string;
@@ -387,16 +387,16 @@ export default function AdminSettingsPage() {
         groomFreezeDays: 90,
         brideFreezeDays: 60,
         activationEnabled: true,
-        activationDays: 60,
+        activationDays: 15,
         activationNcsDays: 45,
         activationAllDoneDays: 0,
         ncsSiteUrl: "https://loorancsc.in",
         socialLinks: [],
         promoItems: [],
         promoRotateDays: 5,
-        shareReminderDays: 10,
+        shareReminderDays: 7,
+        shareFreezeEnabled: false,
         shareFreezeDays: 30,
-        shareMaxSkips: 2,
         pdfDownloadEnabled: true,
         pdfCompanyName: "Lura Matrimony",
         pdfFooterText: "Confidential — For Family Use Only",
@@ -668,7 +668,7 @@ export default function AdminSettingsPage() {
           <p className="text-xs text-slate-500 mb-4 -mt-2">
             A new profile goes live after the waiting period below, or sooner when the member completes
             the 3 Dashboard steps: join Lura NCS, follow our channels, share our post. Once live, they are
-            asked to share our post regularly; with no share for the freeze period the profile is auto-frozen.
+            asked to share our content regularly (they can always skip; only sharers enter the monthly lucky draw).
             Existing live profiles are not affected.
           </p>
           <div className="space-y-5">
@@ -681,7 +681,7 @@ export default function AdminSettingsPage() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
               <NumberInput
                 label="Live after (no steps done)"
-                description="Default: 60 days"
+                description="Default: 15 days"
                 value={settings.activationDays}
                 suffix="days"
                 min={1}
@@ -689,7 +689,7 @@ export default function AdminSettingsPage() {
               />
               <NumberInput
                 label="Live after (joined Lura NCS)"
-                description="Default: 45 days"
+                description="Default: 7 days"
                 value={settings.activationNcsDays}
                 suffix="days"
                 min={0}
@@ -715,29 +715,29 @@ export default function AdminSettingsPage() {
               />
               <NumberInput
                 label="Ask to share again every"
-                description="Default: 10 days"
+                description="Default: 7 days"
                 value={settings.shareReminderDays}
                 suffix="days"
                 min={1}
                 onChange={(v) => set("shareReminderDays", v)}
               />
-              <NumberInput
-                label="Auto-freeze after no share for"
-                description="Default: 30 days"
-                value={settings.shareFreezeDays}
-                suffix="days"
-                min={1}
-                onChange={(v) => set("shareFreezeDays", v)}
-              />
-              <NumberInput
-                label="Skips allowed per period"
-                description="Default: 2 — the next reminder must be shared"
-                value={settings.shareMaxSkips}
-                suffix="times"
-                min={0}
-                onChange={(v) => set("shareMaxSkips", v)}
-              />
+              {settings.shareFreezeEnabled && (
+                <NumberInput
+                  label="Auto-freeze after no share for"
+                  description="Default: 30 days"
+                  value={settings.shareFreezeDays}
+                  suffix="days"
+                  min={1}
+                  onChange={(v) => set("shareFreezeDays", v)}
+                />
+              )}
             </div>
+            <Toggle
+              checked={settings.shareFreezeEnabled}
+              onChange={(v) => set("shareFreezeEnabled", v)}
+              label="Auto-freeze profiles that don't share"
+              description="Off (default) = members are only reminded; Skip is always allowed"
+            />
             <TextInput
               label="Lura NCS website (step 1)"
               description="Members join here, then enter their Lura NCS user ID on the Dashboard"
@@ -759,13 +759,16 @@ export default function AdminSettingsPage() {
             />
             <ListEditor
               label="Posters / videos to share (step 3 and the regular share)"
-              description="Shown in this order, one at a time, changing every few days. One per line: Category | Title | Image or video link | Message to share (optional)"
-              placeholder={"Matrimony | Find your match on Lura | https://.../matrimony-poster.jpg | Register free at ...\nJobs | Lura Jobs | https://.../jobs.mp4 |"}
-              value={settings.promoItems.map((p) => [p.category, p.title, p.mediaUrl, p.shareText ?? ""].join(" | ")).join("\n")}
+              description="Members pick their State and Language before sharing and get the matching poster (leave State / Language blank for everyone). Shown one at a time, changing every few days. One per line: Category | Title | Image or video link | State | Language | Message to share (optional)"
+              placeholder={"Matrimony | Find your match on Lura | https://.../tamil-poster.jpg | Tamil Nadu | Tamil | Register free at ...\nJobs | Lura Jobs | https://.../jobs.mp4 | | English |"}
+              value={settings.promoItems.map((p) => [p.category, p.title, p.mediaUrl, p.state ?? "", p.language ?? "", p.shareText ?? ""].join(" | ")).join("\n")}
               onChange={(text) =>
                 set("promoItems", text.split("\n").map((line) => {
-                  const [category, title, mediaUrl, ...rest] = line.split("|").map((x) => x.trim());
-                  return { category: category ?? "", title: title ?? "", mediaUrl: mediaUrl ?? "", shareText: rest.join(" | ") };
+                  const [category, title, mediaUrl, state, language, ...rest] = line.split("|").map((x) => x.trim());
+                  return {
+                    category: category ?? "", title: title ?? "", mediaUrl: mediaUrl ?? "",
+                    state: state ?? "", language: language ?? "", shareText: rest.join(" | "),
+                  };
                 }).filter((p) => p.title || p.mediaUrl))
               }
             />

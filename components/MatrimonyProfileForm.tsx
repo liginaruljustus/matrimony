@@ -483,6 +483,7 @@ export function MatrimonyProfileForm({
                       value={field.value ?? ""}
                       onChange={field.onChange}
                       options={CASTE_LIST}
+                      match="prefix"
                       placeholder="Type or search caste…"
                     />
                   )}
@@ -493,8 +494,8 @@ export function MatrimonyProfileForm({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="label">Sub Caste</label>
-                <input {...register("subCaste")} className="input-field" placeholder="Type your sub caste (optional)" maxLength={80} />
+                <label className="label">Sub Caste *</label>
+                <input {...register("subCaste")} className="input-field" placeholder="Type your sub caste (or Nil)" maxLength={80} />
                 {errors.subCaste && <p className="text-xs text-red-600 mt-1">{errors.subCaste.message}</p>}
               </div>
               <div>

@@ -1,9 +1,9 @@
 /**
  * Auto-freeze: hide profiles whose owners stopped sharing our poster/video.
  *
- * Every Settings.shareReminderDays (10) a live member is asked on the Dashboard
- * to share the current poster/video; they may skip it. With no share for
- * Settings.shareFreezeDays (60) — counted from their last share, the day they
+ * OFF by default (Settings.shareFreezeEnabled) — members are only reminded to
+ * share and may always skip. When the admin switches it on: with no share for
+ * Settings.shareFreezeDays — counted from their last share, the day they
  * went live, or the day they unfroze — the profile is auto-frozen. As before,
  * an auto-frozen profile can be unfrozen within 90 days, after that it stays off.
  * Profiles still waiting to go live are never frozen.
@@ -24,6 +24,9 @@ export async function runAutoFreeze({ dryRun = false } = {}) {
   const s      = await getActivationSettings();
   const days   = s.shareFreezeDays;
   const now    = new Date();
+  if (!s.shareFreezeEnabled) {
+    return { shareFreezeDays: days, disabled: true, groomsFrozen: [] as string[], bridesFrozen: [] as string[], dryRun, ranAt: now.toISOString() };
+  }
   const cutoff = new Date(now.getTime() - days * DAY_MS);
 
   // Only ACTIVE, not-yet-frozen accounts — leave SUSPENDED / BANNED / INACTIVE alone

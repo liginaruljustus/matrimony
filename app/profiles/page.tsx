@@ -12,6 +12,9 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { SearchDropdown } from "@/components/SearchDropdown";
 import { CASTE_LIST } from "@/lib/casteData";
 import { STATES, ALL_DISTRICTS, districtsOf, formatArea } from "@/lib/districts";
+
+// Search lists every State / UT in plain alphabetical order
+const STATES_AZ = [...STATES].sort((a, b) => a.localeCompare(b));
 import { FAMILY_CLASS_CARD_STYLE, FAMILY_CLASS_CARD_FALLBACK, FAMILY_CLASS_PLACEHOLDER_BG, FAMILY_CLASS_PLACEHOLDER_FALLBACK } from "@/lib/familyClass";
 import { ProfileIdBadge } from "@/components/ProfileIdBadge";
 import { religionLabel } from "@/lib/religions";
@@ -200,6 +203,7 @@ export default function ProfilesPage() {
                 value={filters.caste}
                 onChange={(v) => setFilters({ ...filters, caste: v })}
                 options={CASTE_LIST}
+                match="prefix"
                 placeholder="e.g. Mudaliar"
                 className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#7a1f2b] focus:outline-none focus:ring-1 focus:ring-[#7a1f2b]/30"
               />
@@ -213,7 +217,7 @@ export default function ProfilesPage() {
                   // Keep the district only if it belongs to the new state
                   setFilters({ ...filters, state: v, district: districtsOf(v).includes(filters.district) ? filters.district : "" })
                 }
-                options={STATES}
+                options={STATES_AZ}
                 placeholder="All India"
                 className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#7a1f2b] focus:outline-none focus:ring-1 focus:ring-[#7a1f2b]/30"
               />
