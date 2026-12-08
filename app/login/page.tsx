@@ -61,7 +61,7 @@ function LoginContent() {
 
         {/* Brand mark */}
         <div className="mb-8 text-center">
-          <img src="/logo.jpg" alt="Lura Matrimony" className="mx-auto h-28 w-auto mix-blend-multiply" />
+          <img src="/brand/lura-logo-stacked.svg" alt="Lura Matrimony" className="mx-auto h-36 w-auto" />
           <h1 className="mt-4 text-3xl font-bold text-primary">Welcome Back</h1>
           <p className="mt-1.5 text-sm text-[#7c6b5e]">Sign in to your Lura Matrimony account</p>
         </div>

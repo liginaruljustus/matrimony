@@ -206,7 +206,7 @@ export function Navbar() {
       <div className="flex w-full items-center justify-between px-4 py-3">
         {/* Logo */}
         <Link href={session?.user && !isAdmin ? "/dashboard" : "/"} className="flex items-center gap-2 shrink-0" title={session?.user ? "Dashboard" : "Home"}>
-<img src="/logo.jpg" alt="Lura Matrimony" className="h-12 w-auto sm:h-16 mix-blend-multiply" />
+<img src="/brand/lura-logo.svg" alt="Lura Matrimony" className="h-11 w-auto sm:h-14" />
         </Link>
 
         {/* Desktop nav */}

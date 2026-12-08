@@ -22,11 +22,7 @@ export function LegalPage({
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5">
           <Link href="/" aria-label="Lura Matrimony — home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo.jpg"
-              alt="Lura Matrimony"
-              className="h-12 w-auto rounded-xl mix-blend-multiply dark:bg-white dark:p-0.5 dark:mix-blend-normal"
-            />
+            <img src="/brand/lura-logo.svg" alt="Lura Matrimony" className="h-11 w-auto" />
           </Link>
           <Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#7a1f2b] transition-colors hover:bg-[#7a1f2b]/5">
             <ArrowLeft size={15} /> Home

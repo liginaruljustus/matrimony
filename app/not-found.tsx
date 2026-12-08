@@ -6,7 +6,7 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#faf7f2] dark:bg-neutral-50 px-4 text-center">
       {/* Logo */}
       <div className="mb-6 flex items-center gap-2">
-<img src="/logo.jpg" alt="Lura Matrimony" className="h-20 w-auto mix-blend-multiply" />
+<img src="/brand/lura-logo-stacked.svg" alt="Lura Matrimony" className="h-32 w-auto" />
       </div>
 
       {/* 404 */}

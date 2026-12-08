@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-label="Lura Matrimony">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a2533"/>
+      <stop offset="1" stop-color="#5a1820"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1d77a"/>
+      <stop offset="0.55" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#a8841f"/>
+    </linearGradient>
+  </defs>
+  <!-- mark -->
+  <g transform="translate(8 8) scale(0.92)">
+    <circle cx="100" cy="100" r="96" fill="url(#bg)"/>
+    <circle cx="100" cy="100" r="86" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+      <path d="M100 150 C 70 128, 46 108, 48 82 C 50 60, 70 50, 86 56 C 94 59, 99 66, 100 74" stroke="url(#gold)"/>
+      <path d="M100 74 C 101 66, 106 59, 114 56 C 130 50, 150 60, 152 82 C 154 108, 130 128, 100 150" stroke="#faf7f2"/>
+    </g>
+    <path d="M100 150 l-7 -8 l7 -8 l7 8 z" fill="url(#gold)"/>
+    <path d="M100 30 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z" fill="url(#gold)"/>
+  </g>
+  <!-- wordmark -->
+  <text x="212" y="118" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="96" font-weight="700" fill="#7a1f2b" letter-spacing="1">Lura</text>
+  <rect x="216" y="136" width="44" height="2.5" fill="url(#gold)"/>
+  <text x="270" y="146" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="700" fill="#b08d2a" letter-spacing="9">MATRIMONY</text>
+</svg>

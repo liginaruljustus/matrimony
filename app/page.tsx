@@ -35,11 +35,7 @@ function HomeNavbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
         <Link href="/" className="flex shrink-0 items-center" aria-label="Lura Matrimony — home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.jpg"
-            alt="Lura Matrimony"
-            className="h-12 w-auto rounded-xl mix-blend-multiply dark:bg-white dark:p-0.5 dark:mix-blend-normal sm:h-14"
-          />
+          <img src="/brand/lura-logo.svg" alt="Lura Matrimony" className="h-11 sm:h-14 w-auto" />
         </Link>
 
         <div className="flex items-center gap-1.5 sm:gap-2">

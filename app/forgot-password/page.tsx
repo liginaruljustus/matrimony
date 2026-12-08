@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <img src="/logo.jpg" alt="Lura Matrimony" className="mx-auto h-28 w-auto mix-blend-multiply" />
+          <img src="/brand/lura-logo-stacked.svg" alt="Lura Matrimony" className="mx-auto h-36 w-auto" />
           <h1 className="mt-4 text-2xl font-bold text-[#7a1f2b]">Resend Credentials</h1>
           <p className="mt-1 text-sm text-neutral-500">
             Enter your Profile ID and we&apos;ll send your login details to your registered email.

@@ -23,7 +23,7 @@ export function SiteFooter({ supportPhone }: { supportPhone?: string }) {
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row md:items-start">
           <div className="flex flex-col items-center gap-3 md:items-start">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.jpg" alt="Lura Matrimony" className="h-14 w-auto rounded-xl bg-white p-0.5" />
+            <img src="/brand/lura-logo-light.svg" alt="Lura Matrimony" className="h-14 w-auto" />
             {supportPhone && (
               <div className="flex flex-col items-center gap-1.5 text-sm md:items-start">
                 <p className="text-xs font-semibold uppercase tracking-widest text-white/40">Support</p>
