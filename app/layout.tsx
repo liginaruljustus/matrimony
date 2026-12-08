@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -19,7 +19,11 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Lura Matrimony",
   description: "A matrimonial information center for Indians across the globe — state, district, age and caste based search, with privacy at every step. 100% free for brides.",
+  // Name under the icon when added to an iPhone home screen
+  appleWebApp: { title: "Lura", capable: true, statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#7a1f2b" };
 
 export default function RootLayout({
   children,
