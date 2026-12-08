@@ -41,7 +41,7 @@ export async function sendFDCardEmail(
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#faf7f2;">
       <div style="background:#7a1f2b;padding:24px;text-align:center;">
-        <h1 style="color:#d4af37;margin:0;font-size:22px;">Lura Tamil Matrimony</h1>
+        <h1 style="color:#d4af37;margin:0;font-size:22px;">Lura Matrimony</h1>
         <p style="color:#fff;margin:8px 0 0;font-size:14px;">Your Full Profile Details</p>
       </div>
       <div style="padding:24px;">
@@ -70,24 +70,24 @@ export async function sendFDCardEmail(
         <p style="color:#6b7280;font-size:12px;">Please keep this email safe. Do not share your Profile ID and password with anyone.</p>
       </div>
       <div style="background:#7a1f2b;padding:12px;text-align:center;">
-        <p style="color:#d4af37;margin:0;font-size:12px;">© ${new Date().getFullYear()} Lura Tamil Matrimony</p>
+        <p style="color:#d4af37;margin:0;font-size:12px;">© ${new Date().getFullYear()} Lura Matrimony</p>
       </div>
     </div>
   `;
 
   await sendMailWithRetry({
-    from:    process.env.SMTP_FROM ?? `"Lura Tamil Matrimony" <${process.env.SMTP_USER}>`,
+    from:    process.env.SMTP_FROM ?? `"Lura Matrimony" <${process.env.SMTP_USER}>`,
     to:      email,
     subject: liveDate
-      ? "Your Lura Tamil Matrimony Profile Is Submitted — Login & Full Details"
-      : "Your Lura Tamil Matrimony Profile Is Live — Full Details",
+      ? "Your Lura Matrimony Profile Is Submitted — Login & Full Details"
+      : "Your Lura Matrimony Profile Is Live — Full Details",
     html,
     text: [
       `Dear ${name},`,
       "",
       liveDate
-        ? `Your Lura Tamil Matrimony profile has been submitted. It goes live on ${liveDate}, or sooner once you complete the 3 steps on your Dashboard.`
-        : "Your Lura Tamil Matrimony profile is now live.",
+        ? `Your Lura Matrimony profile has been submitted. It goes live on ${liveDate}, or sooner once you complete the 3 steps on your Dashboard.`
+        : "Your Lura Matrimony profile is now live.",
       "",
       `Profile ID: ${fdCard.profileId ?? ""}`,
       `Password:   ${password ?? "the password from your registration email (use \"Forgot password\" on the login page if needed)"}`,

@@ -12,18 +12,18 @@ export function MobileHeroSection() {
       {/* Content wrapper */}
       <div className="relative z-10 max-w-2xl text-center space-y-6">
         <p className="text-sm md:text-base font-semibold uppercase tracking-widest text-accent animate-pulse">
-          இந்தியாவைச் சார்ந்த  தமிழர்களுக்கான திருமண தகவல் மையம்
+          A matrimonial information center for Indians across the globe
         </p>
 
         <p className="inline-block rounded-full bg-accent px-5 py-1.5 text-sm font-extrabold text-primary">100% Free for Brides</p>
 
         <h1 className="text-4xl md:text-6xl font-extrabold leading-tight text-white">
-          Lura-வின் துணையுடன்
-          <span className="block text-accent mt-2">உங்கள் வாழ்க்கைத் துணை.</span>
+          Lura will help you
+          <span className="block text-accent mt-2">find your life partner.</span>
         </h1>
 
         <p className="text-lg md:text-xl text-white/80 leading-relaxed max-w-xl mx-auto">
-          District, Age and Caste based search, and a family-first experience.
+          State, District, Age and Caste based search, and a family-first experience.
         </p>
 
         {/* CTA Buttons */}

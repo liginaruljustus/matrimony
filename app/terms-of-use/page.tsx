@@ -3,7 +3,7 @@ import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { TERMS_SECTIONS } from "@/components/legal/TermsContent";
 import { getPublicSiteInfo } from "@/lib/siteInfo";
 
-export const metadata: Metadata = { title: "Terms of Use — Lura Tamil Matrimony" };
+export const metadata: Metadata = { title: "Terms of Use — Lura Matrimony" };
 export const dynamic = "force-dynamic";
 
 export default async function TermsOfUsePage() {

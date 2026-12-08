@@ -61,9 +61,9 @@ function LoginContent() {
 
         {/* Brand mark */}
         <div className="mb-8 text-center">
-          <img src="/logo.jpg" alt="Lura Matrimony Tamil" className="mx-auto h-28 w-auto mix-blend-multiply" />
+          <img src="/logo.jpg" alt="Lura Matrimony" className="mx-auto h-28 w-auto mix-blend-multiply" />
           <h1 className="mt-4 text-3xl font-bold text-primary">Welcome Back</h1>
-          <p className="mt-1.5 text-sm text-[#7c6b5e]">Sign in to your Lura Tamil Matrimony account</p>
+          <p className="mt-1.5 text-sm text-[#7c6b5e]">Sign in to your Lura Matrimony account</p>
         </div>
 
         {/* Form card */}

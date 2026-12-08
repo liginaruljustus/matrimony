@@ -274,7 +274,7 @@ export type PdfSettings = {
 };
 
 const PDF_DEFAULTS: PdfSettings = {
-  pdfCompanyName: "Lura Tamil Matrimony",
+  pdfCompanyName: "Lura Matrimony",
   pdfFooterText: "Confidential — For Family Use Only",
   pdfShowContactDetails: true,
   pdfShowAstrology: true,

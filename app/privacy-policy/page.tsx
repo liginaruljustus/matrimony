@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { getPublicSiteInfo, whatsappLink } from "@/lib/siteInfo";
 
-export const metadata: Metadata = { title: "Privacy Policy — Lura Tamil Matrimony" };
+export const metadata: Metadata = { title: "Privacy Policy — Lura Matrimony" };
 export const dynamic = "force-dynamic";
 
 export default async function PrivacyPolicyPage() {
@@ -12,7 +12,7 @@ export default async function PrivacyPolicyPage() {
     <LegalPage
       title="Privacy Policy"
       updated="11 October 2026"
-      intro="This policy explains what personal information Lura Tamil Matrimony collects, why we collect it, and who can see it. A matrimony profile contains sensitive family information, so we show as little as possible until both families choose to move forward."
+      intro="This policy explains what personal information Lura Matrimony collects, why we collect it, and who can see it. A matrimony profile contains sensitive family information, so we show as little as possible until both families choose to move forward."
       supportPhone={supportPhone}
     >
       <LegalSection title="1. Information we collect">

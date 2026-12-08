@@ -20,11 +20,11 @@ export function LegalPage({
     <div className="flex min-h-screen flex-col bg-[#faf7f2] dark:bg-neutral-50">
       <header className="border-b border-[#7a1f2b]/10 bg-[#faf7f2]/80 backdrop-blur-xl dark:bg-neutral-100/80">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5">
-          <Link href="/" aria-label="Lura Tamil Matrimony — home">
+          <Link href="/" aria-label="Lura Matrimony — home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.jpg"
-              alt="Lura Matrimony Tamil"
+              alt="Lura Matrimony"
               className="h-12 w-auto rounded-xl mix-blend-multiply dark:bg-white dark:p-0.5 dark:mix-blend-normal"
             />
           </Link>

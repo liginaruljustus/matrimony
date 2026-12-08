@@ -4,7 +4,7 @@ import { Phone, MessageCircle, ShieldAlert } from "lucide-react";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { getPublicSiteInfo, whatsappLink } from "@/lib/siteInfo";
 
-export const metadata: Metadata = { title: "Contact — Lura Tamil Matrimony" };
+export const metadata: Metadata = { title: "Contact — Lura Matrimony" };
 export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {

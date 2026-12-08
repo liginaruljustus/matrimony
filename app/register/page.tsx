@@ -130,7 +130,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-sm">
         {/* Brand */}
         <div className="mb-8 text-center">
-          <img src="/logo.jpg" alt="Lura Matrimony Tamil" className="mx-auto h-28 w-auto mix-blend-multiply" />
+          <img src="/logo.jpg" alt="Lura Matrimony" className="mx-auto h-28 w-auto mix-blend-multiply" />
           <h1 className="mt-4 text-3xl font-bold text-[#7a1f2b]">Create Account</h1>
           <p className="mt-1 text-sm text-neutral-500">Join families on Lura</p>
         </div>

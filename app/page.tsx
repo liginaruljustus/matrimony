@@ -33,11 +33,11 @@ function HomeNavbar() {
   return (
     <nav className="sticky top-0 z-50 border-b border-[#7a1f2b]/10 bg-[#faf7f2]/80 backdrop-blur-xl dark:bg-neutral-100/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
-        <Link href="/" className="flex shrink-0 items-center" aria-label="Lura Tamil Matrimony — home">
+        <Link href="/" className="flex shrink-0 items-center" aria-label="Lura Matrimony — home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.jpg"
-            alt="Lura Matrimony Tamil"
+            alt="Lura Matrimony"
             className="h-12 w-auto rounded-xl mix-blend-multiply dark:bg-white dark:p-0.5 dark:mix-blend-normal sm:h-14"
           />
         </Link>

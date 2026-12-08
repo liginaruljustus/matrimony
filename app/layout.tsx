@@ -17,7 +17,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Lura Tamil Matrimony",
+  title: "Lura Matrimony",
   description: "A matrimonial information center for Indians across the globe — state, district, age and caste based search, with privacy at every step. 100% free for brides.",
 };
 

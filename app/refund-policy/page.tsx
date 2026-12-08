@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { getPublicSiteInfo, whatsappLink } from "@/lib/siteInfo";
 
-export const metadata: Metadata = { title: "Refund Policy — Lura Tamil Matrimony" };
+export const metadata: Metadata = { title: "Refund Policy — Lura Matrimony" };
 export const dynamic = "force-dynamic";
 
 export default async function RefundPolicyPage() {

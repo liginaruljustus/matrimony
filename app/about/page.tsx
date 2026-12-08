@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { getPublicSiteInfo } from "@/lib/siteInfo";
 
-export const metadata: Metadata = { title: "About — Lura Tamil Matrimony" };
+export const metadata: Metadata = { title: "About — Lura Matrimony" };
 export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
@@ -11,7 +11,7 @@ export default async function AboutPage() {
   return (
     <LegalPage
       title="About Lura"
-      intro="Lura Tamil Matrimony is a marriage information service for Tamil families across India. We help families find suitable matches by district, age and caste, with privacy built in at every step."
+      intro="Lura Matrimony is a matrimonial information center for Indians across the globe. We help families find suitable matches by state, district, age and caste, with privacy built in at every step."
       supportPhone={supportPhone}
     >
       <LegalSection title="Family first">

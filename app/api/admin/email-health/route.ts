@@ -58,10 +58,10 @@ export async function POST(req: Request) {
 
   try {
     await sendMailWithRetry({
-      from: process.env.SMTP_FROM ?? `"Lura Tamil Matrimony" <${process.env.SMTP_USER}>`,
+      from: process.env.SMTP_FROM ?? `"Lura Matrimony" <${process.env.SMTP_USER}>`,
       to,
-      subject: "Lura Tamil Matrimony — test email",
-      text: "This is a test email from Lura Tamil Matrimony. If you received it, email sending is working.",
+      subject: "Lura Matrimony — test email",
+      text: "This is a test email from Lura Matrimony. If you received it, email sending is working.",
     }, "Test Email");
     return Response.json({ ok: true });
   } catch (err: any) {

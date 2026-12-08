@@ -10,7 +10,7 @@ import { DEFAULT_FIRST_PAYMENT_AMOUNTS, DEFAULT_SECOND_PAYMENT_AMOUNTS } from "@
 /** Used if Settings has no admin phone saved. */
 export const FALLBACK_SUPPORT_PHONE = "8903551916";
 
-export const SITE_NAME = "Lura Tamil Matrimony";
+export const SITE_NAME = "Lura Matrimony";
 
 export type PublicSiteInfo = {
   supportPhone: string;

@@ -9,8 +9,8 @@ export const TERMS_SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "1. About these terms",
     body: (
       <p>
-        Lura Tamil Matrimony (&ldquo;Lura&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is a matrimony
-        information service for Tamil families. These terms apply to everyone who registers or uses the
+        Lura Matrimony (&ldquo;Lura&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is a matrimony
+        information service for Indian families across the globe. These terms apply to everyone who registers or uses the
         service. By registering, you agree to them.
       </p>
     ),

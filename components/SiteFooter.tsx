@@ -23,7 +23,7 @@ export function SiteFooter({ supportPhone }: { supportPhone?: string }) {
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row md:items-start">
           <div className="flex flex-col items-center gap-3 md:items-start">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.jpg" alt="Lura Matrimony Tamil" className="h-14 w-auto rounded-xl bg-white p-0.5" />
+            <img src="/logo.jpg" alt="Lura Matrimony" className="h-14 w-auto rounded-xl bg-white p-0.5" />
             {supportPhone && (
               <div className="flex flex-col items-center gap-1.5 text-sm md:items-start">
                 <p className="text-xs font-semibold uppercase tracking-widest text-white/40">Support</p>
@@ -50,7 +50,7 @@ export function SiteFooter({ supportPhone }: { supportPhone?: string }) {
           <p className="font-serif text-sm italic text-white/40">
             &ldquo;Lura will help you find your life partner.&rdquo;
           </p>
-          <p className="text-xs text-white/40">© 2026 Lura Tamil Matrimony. All rights reserved.</p>
+          <p className="text-xs text-white/40">© 2026 Lura Matrimony. All rights reserved.</p>
         </div>
       </div>
     </footer>
