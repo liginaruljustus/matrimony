@@ -92,13 +92,14 @@ export async function POST(req: Request) {
   const now = new Date();
   const set: Record<string, unknown> = {};
 
-  // Skip the share reminder — always allowed; it comes back after another
-  // shareReminderDays. (Skippers are not eligible for the monthly lucky draw.)
+  // Skip the share reminder — always allowed. It is only hidden for this visit
+  // (the Dashboard remembers it in sessionStorage): the next time the member
+  // opens the site or logs in, it shows again until they share.
+  // (Skippers are not eligible for the monthly lucky draw.)
   if (task === "skip") {
-    const skips = state.user?.shareSkipCount ?? 0;
     await UserModel.updateOne(
       { _id: session.user.id },
-      { $set: { shareSkipCount: skips + 1, shareSnoozedUntil: new Date(now.getTime() + settings.shareReminderDays * 24 * 3600 * 1000) } },
+      { $inc: { shareSkipCount: 1 }, $set: { lastShareSkipAt: now }, $unset: { shareSnoozedUntil: "" } },
     );
     return Response.json({ ok: true, ...view(await load(session.user.id), pickFrom(req.url)) });
   }

@@ -26,6 +26,10 @@ function LoginContent() {
     setError("");
     setLoading(true);
     const res = await signIn("credentials", { profileId, password, redirect: false });
+    // A new login shows the share reminder again even if it was skipped earlier
+    if (!res?.error) {
+      try { sessionStorage.removeItem("lura-share-skipped"); } catch { /* private mode */ }
+    }
     if (res?.error) {
       // NextAuth wraps thrown errors in res.error as "CredentialsSignin"
       // but the original message is passed through in some versions.

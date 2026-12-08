@@ -7,8 +7,13 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
-import { razorpayConfigured } from "@/lib/razorpay";
+import { razorpayConfigured, razorpayTestMode } from "@/lib/razorpay";
 import { prepareFirstPayment, prepareSecondPayment, startOnlinePayment } from "@/lib/onlinePayment";
+
+/** GET — is online payment in TEST mode (simulated payments, no real money)? */
+export async function GET() {
+  return Response.json({ configured: razorpayConfigured(), testMode: razorpayTestMode() });
+}
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);

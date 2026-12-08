@@ -6,8 +6,8 @@
  * 2. opens the Razorpay window,
  * 3. sends Razorpay's confirmation back to our server to verify and complete it.
  */
-import { useState } from "react";
-import { CreditCard, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, CreditCard, ShieldCheck } from "lucide-react";
 
 declare global {
   interface Window { Razorpay?: any }
@@ -40,6 +40,10 @@ export function RazorpayPayButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [testMode, setTestMode] = useState(false);
+  useEffect(() => {
+    fetch("/api/payment/razorpay/order").then((r) => r.json()).then((j) => setTestMode(!!j.testMode)).catch(() => {});
+  }, []);
 
   const pay = async () => {
     setBusy(true);
@@ -99,6 +103,15 @@ export function RazorpayPayButton({
 
   return (
     <div>
+      {testMode && (
+        <p className="mb-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+          <span>
+            <strong>TEST MODE</strong> — payments are simulated and no real money is taken. A real UPI app
+            (Google Pay, PhonePe) cannot pay the test QR code; use the success option in the Razorpay window instead.
+          </span>
+        </p>
+      )}
       {error && (
         <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
       )}

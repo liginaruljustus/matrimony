@@ -265,7 +265,7 @@ function AcceptedGroomCard({ item }: { item: AcceptedItem }) {
           </div>
         ) : (
           <p className="mt-3 text-[10px] text-neutral-400">
-            Contact details will appear here once the groom completes the Final Payment.
+            Contact details will appear here once the groom completes the payment.
           </p>
         )}
 

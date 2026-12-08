@@ -13,7 +13,7 @@ import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/mode
 import { getPaymentAmounts } from "@/lib/paymentSettings";
 import { runApprovalSideEffects } from "@/lib/paymentApproval";
 import { notifyAdmins } from "@/lib/adminNotify";
-import { capturePayment, createOrder, fetchOrder, fetchPayment, razorpayKeyId } from "@/lib/razorpay";
+import { capturePayment, createOrder, fetchOrder, fetchPayment, razorpayKeyId, razorpayTestMode } from "@/lib/razorpay";
 
 type Fail = { ok: false; status: number; error: string };
 type Prepared = {
@@ -145,6 +145,7 @@ export async function completeOnlinePayment(orderId: string, razorpayPaymentId: 
         status:            "COMPLETED",
         transactionId:     rp.id,
         razorpayPaymentId: rp.id,
+        razorpayTestMode:  razorpayTestMode(),
         paymentMethod:     `razorpay${rp.method ? `-${rp.method}` : ""}`,
         payerPhone:        rp.contact ?? undefined,
         paymentDate:       now,

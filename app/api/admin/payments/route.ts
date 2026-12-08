@@ -78,6 +78,7 @@ export async function GET(req: Request) {
         tier:            p.tier,
         transactionId:   p.transactionId,
         paymentMethod:   p.paymentMethod,
+        testMode:        !!p.razorpayTestMode,
         payerPhone:      p.payerPhone,
         reportedAmount:  p.reportedAmount,
         paymentDate:     p.paymentDate,

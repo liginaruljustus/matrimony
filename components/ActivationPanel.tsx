@@ -113,6 +113,7 @@ function ProofStatus({ proof }: { proof: ShareProof | null }) {
 
 type Pick = { state: string; language: string };
 const PICK_KEY = "lura-share-pick";
+export const SKIP_KEY = "lura-share-skipped";
 const query = (p: Pick) => `?${new URLSearchParams({ state: p.state, language: p.language })}`;
 
 /** Monthly lucky draw note (Lura notes 03-12-2025). */
@@ -372,6 +373,18 @@ export function ActivationPanel() {
   const [ncsId, setNcsId] = useState("");
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
   const [pick, setPick] = useState<Pick>({ state: "", language: "" });
+  // Skip hides the reminder for this visit only (cleared on the login page)
+  const [skipped, setSkipped] = useState(false);
+  useEffect(() => {
+    try { setSkipped(sessionStorage.getItem(SKIP_KEY) === "1"); } catch { /* private mode */ }
+  }, []);
+  const skip = () => {
+    setSkipped(true);
+    try { sessionStorage.setItem(SKIP_KEY, "1"); } catch { /* private mode */ }
+    fetch("/api/activation", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: "skip" }),
+    }).catch(() => { /* counted next time */ });
+  };
 
   const load = useCallback(async (p: Pick) => {
     const res = await fetch(`/api/activation${query(p)}`);
@@ -510,7 +523,7 @@ export function ActivationPanel() {
   }
 
   // ── Live: regular share reminder (Skip is always allowed) ──
-  if (data.live && data.shareDue) {
+  if (data.live && data.shareDue && !skipped) {
     return (
       <div className="rounded-2xl border-2 border-green-200 bg-white p-5">
         <div className="mb-3 flex items-start gap-3">
@@ -520,7 +533,7 @@ export function ActivationPanel() {
             <p className="text-sm text-slate-600">To keep your profile active, you will need to share content.</p>
           </div>
           <button
-            onClick={() => submit("skip")}
+            onClick={skip}
             disabled={busy !== null}
             className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 disabled:opacity-50"
           >

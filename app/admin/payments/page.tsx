@@ -23,6 +23,7 @@ type Payment = {
   tier: "FIRST_PAYMENT" | "SECOND_PAYMENT" | string;
   transactionId: string;
   paymentMethod?: string;
+  testMode?: boolean;
   payerPhone?: string;
   reportedAmount?: number;
   paymentDate?: string;
@@ -200,7 +201,7 @@ function PaymentsContent() {
           <div>
             <h1 className="text-2xl font-bold text-[#7a1f2b]">Payment Approvals</h1>
             <p className="mt-0.5 text-sm text-neutral-500">
-              Verify transaction IDs and approve / reject payment submissions
+              Online payments are confirmed by Razorpay automatically
             </p>
           </div>
           {totalPending > 0 && (
@@ -337,6 +338,14 @@ function PaymentsContent() {
                             {payment.paymentMethod.startsWith("razorpay")
                               ? `Razorpay${payment.paymentMethod.includes("-") ? ` · ${payment.paymentMethod.split("-")[1]}` : ""}`
                               : payment.paymentMethod === "gpay" ? "Google Pay" : payment.paymentMethod === "upi" ? "UPI" : payment.paymentMethod === "paytm" ? "PayTm" : "Bank"}
+                          </span>
+                        )}
+                        {payment.testMode && (
+                          <span
+                            className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800"
+                            title="Paid with Razorpay TEST keys — simulated, no real money was received"
+                          >
+                            TEST — no real money
                           </span>
                         )}
                       </div>

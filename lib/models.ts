@@ -48,7 +48,8 @@ const userSchema = new Schema(
     shareClockFrom: { type: Date },
     // Skips of the share reminder in the current period (reset by a confirmed share)
     shareSkipCount:    { type: Number, default: 0 },
-    shareSnoozedUntil: { type: Date },
+    shareSnoozedUntil: { type: Date },   // no longer set — Skip hides the reminder for one visit only
+    lastShareSkipAt:   { type: Date },   // last Skip (skippers aren't in that month's lucky draw)
   },
   { timestamps: true },
 );
@@ -253,6 +254,7 @@ const paymentSchema = new Schema(
     // Online payment (Razorpay)
     razorpayOrderId:   { type: String, index: true, sparse: true },
     razorpayPaymentId: { type: String },
+    razorpayTestMode:  { type: Boolean },   // paid with TEST keys — simulated, no real money
     favoriteIds:       [{ type: Schema.Types.ObjectId, ref: "Favorite" }],
     approvedBy:      { type: Schema.Types.ObjectId, ref: "User" },
     approvedAt:      { type: Date },

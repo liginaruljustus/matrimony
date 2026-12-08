@@ -83,11 +83,9 @@ export default function ContactDetailsPage() {
           <CreditCard size={22} />
           Contact Details
         </h1>
-        <p className="mt-0.5 text-sm text-neutral-500">
-          {isBride
-            ? "Contact information of grooms who have completed the Final Payment"
-            : "Contact information for brides you've unlocked"}
-        </p>
+        {!isBride && (
+          <p className="mt-0.5 text-sm text-neutral-500">Contact information for brides you&apos;ve unlocked</p>
+        )}
       </div>
 
       {/* Pending notice */}
@@ -109,7 +107,7 @@ export default function ContactDetailsPage() {
           <h2 className="text-lg font-semibold text-neutral-600">No Contact Details Yet</h2>
           <p className="mt-1 text-sm text-neutral-400">
             {isBride
-              ? "A groom's contact details appear here once he completes the Final Payment."
+              ? "A groom's contact details appear here once he completes the payment."
               : "Complete the Final Payment for profiles in your Inbox to unlock contact details."}
           </p>
           <Link

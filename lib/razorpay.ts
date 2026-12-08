@@ -19,6 +19,11 @@ export function razorpayKeyId() {
   return process.env.RAZORPAY_KEY_ID ?? "";
 }
 
+/** Test keys: payments are simulated — no real money moves. */
+export function razorpayTestMode() {
+  return (process.env.RAZORPAY_KEY_ID ?? "").startsWith("rzp_test_");
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
   const res = await fetch(`${API}${path}`, {
