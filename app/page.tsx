@@ -365,7 +365,7 @@ export default function HomePage() {
                 <ShieldCheck size={22} className="text-[#7a1f2b]" />
               </div>
               <h3 className="mt-5 text-lg font-bold text-[#7a1f2b]">Family Safe</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-500">Proposals are shared between families, with payments verified by our team.</p>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-500">Proposals are shared between families, with secure online payments confirmed instantly.</p>
             </div>
 
             {/* Wide gold card */}

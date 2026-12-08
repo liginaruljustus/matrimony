@@ -50,8 +50,8 @@ export const TERMS_SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <ul>
         <li>Profiles are browsed by Profile ID. Names, photos and contact details are not shown while browsing.</li>
-        <li>A groom sends a proposal to a bride by making the Initial Payment for her profile. After our team verifies the payment, the bride&apos;s family receives the proposal.</li>
-        <li>If the bride&apos;s family accepts, the groom can make the Final Payment. After our team verifies it, names and contact details are shared with both families.</li>
+        <li>A groom sends a proposal to a bride by making the Initial Payment for her profile online. Once the payment is confirmed, the bride&apos;s family receives the proposal.</li>
+        <li>If the bride&apos;s family accepts, the groom can make the Final Payment. Once it is confirmed, names and contact details are shared with both families.</li>
         <li>Additional details may become visible only after a waiting period set by us.</li>
       </ul>
     ),
