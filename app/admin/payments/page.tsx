@@ -487,12 +487,12 @@ function PaymentsContent() {
               </button>
             </div>
             <p className="mb-3 text-sm text-neutral-500">
-              The user will be notified and can re-submit their payment with a valid transaction ID.
+              The member will be notified with your reason. Online payments are confirmed by Razorpay, so this is only needed for a payment that must be reversed (refund it in the Razorpay Dashboard).
             </p>
             <textarea
               value={rejectModal.reason}
               onChange={(e) => setRejectModal({ ...rejectModal, reason: e.target.value })}
-              placeholder="Reason for rejection (e.g. Invalid transaction ID, Amount mismatch…)"
+              placeholder="Reason for rejection (e.g. Payment refunded, Duplicate payment…)"
               className="w-full resize-none rounded-xl border border-neutral-300 px-4 py-3 text-sm focus:border-[#7a1f2b] focus:outline-none focus:ring-2 focus:ring-[#7a1f2b]/20"
               rows={3}
               autoFocus
