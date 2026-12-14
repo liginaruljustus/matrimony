@@ -71,6 +71,13 @@ export function RazorpayPayButton({
           description: order.description,
           prefill: order.prefill,
           theme: { color: "#7a1f2b" },
+          // No EMI / Pay Later — only UPI, cards, net banking and wallets
+          config: {
+            display: {
+              hide: [{ method: "emi" }, { method: "cardless_emi" }, { method: "paylater" }],
+              preferences: { show_default_blocks: true },
+            },
+          },
           modal: { ondismiss: () => resolve() },
           handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
             try {
