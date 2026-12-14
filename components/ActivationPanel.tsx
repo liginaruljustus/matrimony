@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { SearchDropdown } from "@/components/SearchDropdown";
 import { CheckCircle, Clock, ExternalLink, Rocket, Megaphone, X, Download, Upload, Hourglass, AlertCircle, Gift } from "lucide-react";
 
 type Promo = { category: string; title: string; mediaUrl: string; shareText?: string; nextChangeAt: string };
@@ -138,20 +139,32 @@ function PickStateLanguage({
   const cls = "w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm focus:border-[#7a1f2b] focus:outline-none";
   return (
     <div className="grid grid-cols-2 gap-2">
-      <label className="text-xs font-semibold text-slate-700">
+      <div className="text-xs font-semibold text-slate-700">
         Your State
-        <select value={pick.state} onChange={(e) => onChange({ ...pick, state: e.target.value })} className={`mt-1 ${cls}`}>
-          <option value="">Select state</option>
-          {states.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
-      </label>
-      <label className="text-xs font-semibold text-slate-700">
+        <div className="mt-1 font-normal">
+          <SearchDropdown
+            strict
+            value={pick.state ?? ""}
+            onChange={(v) => onChange({ ...pick, state: v })}
+            options={states}
+            placeholder="Search state…"
+            className={cls}
+          />
+        </div>
+      </div>
+      <div className="text-xs font-semibold text-slate-700">
         Your Language
-        <select value={pick.language} onChange={(e) => onChange({ ...pick, language: e.target.value })} className={`mt-1 ${cls}`}>
-          <option value="">Select language</option>
-          {languages.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
-      </label>
+        <div className="mt-1 font-normal">
+          <SearchDropdown
+            strict
+            value={pick.language ?? ""}
+            onChange={(v) => onChange({ ...pick, language: v })}
+            options={languages}
+            placeholder="Search language…"
+            className={cls}
+          />
+        </div>
+      </div>
     </div>
   );
 }

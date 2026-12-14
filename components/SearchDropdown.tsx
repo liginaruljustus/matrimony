@@ -10,9 +10,12 @@ type Props = {
   className?: string;
   /** "contains" (default) matches anywhere; "prefix" lists only options that start with the text, A–Z. */
   match?: "contains" | "prefix";
+  /** Only a value from the list counts: typing just filters, and leaving the box
+   *  without picking puts the last valid value back. */
+  strict?: boolean;
 };
 
-export function SearchDropdown({ value, onChange, options, placeholder, className, match = "contains" }: Props) {
+export function SearchDropdown({ value, onChange, options, placeholder, className, match = "contains", strict = false }: Props) {
   const [query, setQuery] = useState(value ?? "");
   const [open, setOpen] = useState(false);
   // Tracks whether the user has typed/selected locally — once they have, we
@@ -25,7 +28,7 @@ export function SearchDropdown({ value, onChange, options, placeholder, classNam
   useEffect(() => {
     if (!userEditedRef.current && (value ?? "") !== query) {
       setQuery(value ?? "");
-    } else if (userEditedRef.current && !value && query) {
+    } else if (!strict && userEditedRef.current && !value && query) {
       // The form's value was cleared from outside while the user's text is still
       // showing — hand the text back so the box and the form can never disagree.
       onChange(query);
@@ -47,9 +50,14 @@ export function SearchDropdown({ value, onChange, options, placeholder, classNam
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     userEditedRef.current = true;
-    setQuery(e.target.value);
-    onChange(e.target.value);
+    const text = e.target.value;
+    setQuery(text);
     setOpen(true);
+    if (!strict) { onChange(text); return; }
+    // Strict: report only an exact (case-insensitive) match, or "" when cleared
+    const exact = options.find((o) => o.toLowerCase() === text.trim().toLowerCase());
+    if (exact) onChange(exact);
+    else if (!text.trim() && value) onChange("");
   };
 
   const handleSelect = (opt: string) => {
@@ -66,7 +74,11 @@ export function SearchDropdown({ value, onChange, options, placeholder, classNam
         value={query}
         onChange={handleChange}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onBlur={() => setTimeout(() => {
+          setOpen(false);
+          // Strict: half-typed text that isn't an option goes back to the saved value
+          if (strict) setQuery((q) => (options.some((o) => o.toLowerCase() === q.trim().toLowerCase()) ? q : value ?? ""));
+        }, 150)}
         placeholder={placeholder ?? "Type to search…"}
         autoComplete="off"
         className={className ?? "input-field"}
