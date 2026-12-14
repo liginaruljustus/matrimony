@@ -296,7 +296,7 @@ export default function AdminReportsPage() {
             </button>
             <button
               onClick={() => handleBulkAction("dismiss")}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-600 text-white text-sm font-semibold rounded-lg hover:bg-slate-700 transition"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#475569] text-white text-sm font-semibold rounded-lg hover:bg-[#334155] transition"
             >
               <X size={14} />
               Dismiss All

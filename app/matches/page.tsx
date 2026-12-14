@@ -66,7 +66,7 @@ export default function MatchesPage() {
     if (score >= 80) return "from-blue-400 to-cyan-500 text-white";
     if (score >= 70) return "from-purple-400 to-pink-500 text-white";
     if (score >= 60) return "from-amber-400 to-orange-500 text-white";
-    return "from-slate-400 to-slate-500 text-white";
+    return "from-[#94a3b8] to-[#64748b] text-white";
   };
 
   if (status === "loading") {

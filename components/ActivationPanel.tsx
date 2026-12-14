@@ -119,7 +119,7 @@ const query = (p: Pick) => `?${new URLSearchParams({ state: p.state, language: p
 /** Monthly lucky draw note (Lura notes 03-12-2025). */
 function LuckyDrawNote() {
   return (
-    <p className="flex items-start gap-1.5 rounded-lg bg-[#d4af37]/10 px-3 py-2 text-xs text-[#7a5b00]">
+    <p className="flex items-start gap-1.5 rounded-lg bg-[#d4af37]/10 px-3 py-2 text-xs text-[#7a5b00] dark:text-[#e5c158]">
       <Gift size={13} className="mt-0.5 shrink-0" />
       <span>
         <strong>Monthly lucky draw:</strong> members who share our content take part in the lucky draw every month.

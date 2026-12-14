@@ -29,6 +29,30 @@
   --color-neutral-800: #3d352d;  /* Very dark gray */
   --color-neutral-900: #1c1410;  /* Near black - primary text */
 
+  /* Same scales as "R G B" so Tailwind opacity classes work (bg-neutral-100/95).
+     They flip in .dark below. Slate keeps Tailwind's own light values. */
+  --rgb-neutral-50: 250 247 242;
+  --rgb-neutral-100: 245 241 236;
+  --rgb-neutral-200: 232 221 212;
+  --rgb-neutral-300: 217 208 197;
+  --rgb-neutral-400: 163 154 143;
+  --rgb-neutral-500: 139 125 115;
+  --rgb-neutral-600: 124 107 94;
+  --rgb-neutral-700: 100 88 78;
+  --rgb-neutral-800: 61 53 45;
+  --rgb-neutral-900: 28 20 16;
+  --rgb-slate-50: 248 250 252;
+  --rgb-slate-100: 241 245 249;
+  --rgb-slate-200: 226 232 240;
+  --rgb-slate-300: 203 213 225;
+  --rgb-slate-400: 148 163 184;
+  --rgb-slate-500: 100 116 139;
+  --rgb-slate-600: 71 85 105;
+  --rgb-slate-700: 51 65 85;
+  --rgb-slate-800: 30 41 59;
+  --rgb-slate-900: 15 23 42;
+  --rgb-slate-950: 2 6 23;
+
   /* Semantic Colors */
   --color-success: #059669;       /* Green - Success/Approved */
   --color-warning: #d97706;       /* Orange - Warning/Pending */
@@ -217,6 +241,49 @@
   --color-neutral-700: #d9d0c5;
   --color-neutral-800: #ece8e3;
   --color-neutral-900: #faf7f2;
+
+  --rgb-neutral-50: 28 20 16;
+  --rgb-neutral-100: 42 34 24;
+  --rgb-neutral-200: 61 53 45;
+  --rgb-neutral-300: 90 77 66;
+  --rgb-neutral-400: 150 135 122;
+  --rgb-neutral-500: 170 156 145;
+  --rgb-neutral-600: 192 180 171;
+  --rgb-neutral-700: 217 208 197;
+  --rgb-neutral-800: 236 232 227;
+  --rgb-neutral-900: 250 247 242;
+
+  /* Slate (most page text, borders and light panels) flips the same way */
+  --rgb-slate-50: 35 27 20;
+  --rgb-slate-100: 47 38 29;
+  --rgb-slate-200: 61 53 45;
+  --rgb-slate-300: 90 77 66;
+  --rgb-slate-400: 138 124 112;
+  --rgb-slate-500: 163 154 143;
+  --rgb-slate-600: 192 180 171;
+  --rgb-slate-700: 217 208 197;
+  --rgb-slate-800: 236 232 227;
+  --rgb-slate-900: 250 247 242;
+  --rgb-slate-950: 255 255 255;
+}
+
+/* Plain white cards and cream page backgrounds go dark too. Translucent
+   white (bg-white/90 etc.) is left alone: it sits on photos and colour. */
+.dark .bg-white,
+.dark .hover\:bg-white:hover {
+  background-color: var(--color-bg-secondary);
+}
+.dark .bg-\[\#faf7f2\] {
+  background-color: var(--color-bg-primary);
+}
+.dark .bg-\[\#fff9ef\] {
+  background-color: var(--color-bg-secondary);
+}
+/* Brand maroon text is unreadable on dark — use a light rose instead
+   (but not on white pills over photos, which stay white). */
+.dark .text-\[\#7a1f2b\]:not([class*="bg-white/"]:not([class*="dark:bg-"])),
+.dark .hover\:text-\[\#7a1f2b\]:hover:not([class*="bg-white/"]:not([class*="dark:bg-"])) {
+  color: #e8a0a9;
 }
 
 /* ============================================================================ */

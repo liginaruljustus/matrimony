@@ -1,5 +1,8 @@
 import type { Config } from "tailwindcss";
 
+const rgbScale = (name: string, steps: number[]) =>
+  Object.fromEntries(steps.map((s) => [s, `rgb(var(--rgb-${name}-${s}) / <alpha-value>)`]));
+
 const config: Config = {
   darkMode: "class",
   content: [
@@ -75,18 +78,10 @@ const config: Config = {
         },
 
         /* Neutral Gray Scale */
-        neutral: {
-          50: "var(--color-neutral-50)",
-          100: "var(--color-neutral-100)",
-          200: "var(--color-neutral-200)",
-          300: "var(--color-neutral-300)",
-          400: "var(--color-neutral-400)",
-          500: "var(--color-neutral-500)",
-          600: "var(--color-neutral-600)",
-          700: "var(--color-neutral-700)",
-          800: "var(--color-neutral-800)",
-          900: "var(--color-neutral-900)",
-        },
+        /* Neutral and slate read "R G B" variables (design-tokens.css) so they
+           flip in dark mode and still accept opacity, e.g. bg-neutral-100/95 */
+        neutral: rgbScale("neutral", [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]),
+        slate: rgbScale("slate", [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]),
 
         /* Cream (Legacy) */
         cream: {
