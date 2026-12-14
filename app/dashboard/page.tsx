@@ -488,10 +488,10 @@ function UserDashboard({ userData, profile, loadError, onRetry }: { userData: Us
             <div>
               <p className="font-bold text-slate-900 dark:text-neutral-900">Edit Profile</p>
               <p className="text-sm text-slate-500 dark:text-neutral-700 mt-0.5">
-                Your profile has been successfully submitted. If you wish to make any
-                changes to your profile, please click below.
+                Your profile has been successfully submitted. You can change it
+                yourself once every 180 days.
               </p>
-              <RequestEditButton />
+              <RequestEditButton profile={profile as any} onUnlocked={() => onRetry?.()} />
             </div>
           </div>
         </div>

@@ -8,7 +8,7 @@ import { PhoneInput } from "@/components/PhoneInput";
 import { CASTE_LIST } from "@/lib/casteData";
 import { RASHI_LIST, LAGNAM_LIST, NAKSHATRA_LIST, MANGLIK_OPTIONS, manglikLabel } from "@/lib/astroData";
 import { OCCUPATION_LIST } from "@/lib/occupationData";
-import { STATES, DEFAULT_STATE, districtsOf, stateOfDistrict } from "@/lib/districts";
+import { STATES, DEFAULT_STATE, districtsOf, stateOfDistrict, normalizeState } from "@/lib/districts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { matrimonyProfileSchema } from "@/lib/validators";
 import { z } from "zod";
@@ -69,7 +69,7 @@ function normalizeProfile(profile: any) {
     ...profile,
     dateOfBirth,
     // Profiles saved before the State field existed are all Tamil Nadu / Puducherry
-    state: profile.state || stateOfDistrict(profile.nativeDistrict) || DEFAULT_STATE,
+    state: normalizeState(profile.state) || stateOfDistrict(profile.nativeDistrict) || DEFAULT_STATE,
     monthlyIncome: profile.monthlyIncome ?? profile.income,
     physicallyChallenge: profile.physicallyChallenge ? "true" : "",
   };

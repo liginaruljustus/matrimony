@@ -1,4 +1,4 @@
-import { formatArea } from "@/lib/districts";
+import { stateOfDistrict } from "@/lib/districts";
 import { religionLabel } from "@/lib/religions";
 type ProfileDetailsInput = {
   district?: string | null;
@@ -14,10 +14,11 @@ type ProfileDetailsInput = {
   familyStatus?: string | null;
 };
 
-/** The numbered 10-field "Profile Details" summary, shared across every profile view. */
+/** The numbered 11-field "Profile Details" summary, shared across every profile view. */
 export function ProfileDetailsList({ profile }: { profile: ProfileDetailsInput }) {
   const rows = [
-    { label: "Native District", value: formatArea(profile.district, profile.state) || "—" },
+    { label: "State", value: profile.state || stateOfDistrict(profile.district) || "—" },
+    { label: "Native District", value: profile.district || "—" },
     { label: "Marital status", value: profile.maritalStatus ? profile.maritalStatus.replace("_", " ") : "—" },
     { label: "Gender", value: profile.gender === "MALE" ? "Male" : profile.gender === "FEMALE" ? "Female" : "—" },
     { label: "Age", value: profile.age ? String(profile.age) : "—" },

@@ -208,11 +208,14 @@ export default function MyProfilePage() {
           <div className="flex items-start gap-2.5">
             <Lock size={16} className="mt-0.5 shrink-0 text-amber-600" />
             <span>
-              Your profile is <strong>locked</strong> and can no longer be edited. Send a request
-              below to ask the admin to unlock it.
+              Your profile is submitted and <strong>locked</strong>. You can edit it yourself
+              once every 180 days.
             </span>
           </div>
-          <RequestEditButton />
+          <RequestEditButton
+            profile={profile}
+            onUnlocked={async () => { await handleSaved(); setEditing(true); }}
+          />
         </div>
       )}
 

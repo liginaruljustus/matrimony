@@ -1,8 +1,8 @@
 /**
  * Indian States / Union Territories and their districts.
  *
- * Tamil Nadu and Puducherry are listed first (most members are Tamil families);
- * the rest follow alphabetically. Districts within each state are alphabetical.
+ * States are shown A–Z (Kerala is spelt "Keralam"). Districts within each
+ * state are alphabetical.
  */
 
 const byName = (list: string[]) => [...list].sort((a, b) => a.localeCompare(b));
@@ -102,7 +102,7 @@ const RAW: Record<string, string[]> = {
     "Ramanagara", "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada",
     "Vijayanagara", "Vijayapura", "Yadgir",
   ],
-  "Kerala": [
+  "Keralam": [
     "Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam",
     "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram",
     "Thrissur", "Wayanad",
@@ -208,12 +208,18 @@ const RAW: Record<string, string[]> = {
   ],
 };
 
-/** Tamil Nadu and Puducherry first, then every other State / UT alphabetically. */
-export const STATES: string[] = [
-  "Tamil Nadu",
-  "Puducherry",
-  ...Object.keys(RAW).filter((s) => s !== "Tamil Nadu" && s !== "Puducherry").sort((a, b) => a.localeCompare(b)),
-];
+/** Every State / UT, A–Z. */
+export const STATES: string[] = Object.keys(RAW).sort((a, b) => a.localeCompare(b));
+
+/** Lookup order for stateOfDistrict: Tamil Nadu and Puducherry win name clashes. */
+const LOOKUP_ORDER = ["Tamil Nadu", "Puducherry", ...STATES.filter((s) => s !== "Tamil Nadu" && s !== "Puducherry")];
+
+/** Old spellings saved on profiles → current name. */
+const RENAMED_STATES: Record<string, string> = { Kerala: "Keralam" };
+export function normalizeState(state?: string | null): string | null {
+  if (!state) return null;
+  return RENAMED_STATES[state] ?? state;
+}
 
 export const DISTRICTS_BY_STATE: Record<string, string[]> = Object.fromEntries(
   Object.entries(RAW).map(([state, list]) => [state, byName(list)]),
@@ -233,7 +239,7 @@ export function districtsOf(state?: string | null): string[] {
  */
 export function stateOfDistrict(district?: string | null): string | null {
   if (!district) return null;
-  for (const state of STATES) {
+  for (const state of LOOKUP_ORDER) {
     if (DISTRICTS_BY_STATE[state].includes(district)) return state;
   }
   return null;
