@@ -76,7 +76,11 @@ function normalizeProfile(profile: any) {
 }
 
 /** Details given at registration — shown but not editable in the profile form. */
-export type RegistrationLock = { name?: string; gender?: "MALE" | "FEMALE"; religion?: string; familyStatus?: "MC" | "UC" | "EC" };
+export type RegistrationLock = {
+  name?: string; gender?: "MALE" | "FEMALE"; religion?: string; familyStatus?: "MC" | "UC" | "EC";
+  /** The Gmail given at registration — shown locked in the Contact step. */
+  emailId?: string;
+};
 
 export function MatrimonyProfileForm({
   defaultProfile, onSaved, locked,
@@ -129,7 +133,13 @@ export function MatrimonyProfileForm({
     const sig = JSON.stringify(defaultProfile);
     if (sig === lastProfileSig.current) return;
     lastProfileSig.current = sig;
-    reset({ ...normalizeProfile(defaultProfile), ...Object.fromEntries(Object.entries(locked ?? {}).filter(([, v]) => v)) });
+    // keepDirtyValues: a refetch (e.g. after the photo upload, or when the user
+    // comes back from the gallery app) must never wipe what they already typed —
+    // this was dropping the Contact / WhatsApp numbers before the Review step.
+    reset(
+      { ...normalizeProfile(defaultProfile), ...Object.fromEntries(Object.entries(locked ?? {}).filter(([, v]) => v)) },
+      { keepDirtyValues: true },
+    );
     if (defaultProfile.photos && Array.isArray(defaultProfile.photos)) {
       setPhotos(defaultProfile.photos);
     }
@@ -344,7 +354,7 @@ export function MatrimonyProfileForm({
         <div className={step === 0 ? "space-y-4" : "hidden"}>
           <h3 className="text-lg font-semibold text-primary">Personal Details</h3>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <div>
                 <label className="label">Name *</label>
                 <input
@@ -355,6 +365,26 @@ export function MatrimonyProfileForm({
                 />
                 {locked?.name && <p className="mt-1 text-[10px] text-slate-400">From your registration — can&apos;t be changed</p>}
                 {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name.message}</p>}
+              </div>
+            </div>
+
+            {/* Date of Birth first — Age is filled in from it */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
+              <div>
+                <label className="label">Date of Birth *</label>
+                <Controller
+                  name="dateOfBirth"
+                  control={control}
+                  render={({ field }) => (
+                    // Youngest allowed age is 18, so the year list starts 18 years back
+                    <DatePickerSelect
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      maxYear={new Date().getFullYear() - 18}
+                    />
+                  )}
+                />
+                {errors.dateOfBirth && <p className="text-xs text-red-600 mt-1">{errors.dateOfBirth.message as string}</p>}
               </div>
               <div>
                 <label className="label">Age *</label>
@@ -407,22 +437,6 @@ export function MatrimonyProfileForm({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="label">Date of Birth *</label>
-                <Controller
-                  name="dateOfBirth"
-                  control={control}
-                  render={({ field }) => (
-                    // Youngest allowed age is 18, so the year list starts 18 years back
-                    <DatePickerSelect
-                      value={field.value ?? ""}
-                      onChange={field.onChange}
-                      maxYear={new Date().getFullYear() - 18}
-                    />
-                  )}
-                />
-                {errors.dateOfBirth && <p className="text-xs text-red-600 mt-1">{errors.dateOfBirth.message as string}</p>}
-              </div>
-              <div>
                 <label className="label">State *</label>
                 <select
                   {...register("state", {
@@ -442,9 +456,6 @@ export function MatrimonyProfileForm({
                 </select>
                 {errors.state && <p className="text-xs text-red-600 mt-1">{errors.state.message as string}</p>}
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="label">Native District *</label>
                 <select {...register("nativeDistrict")} className="input-field" disabled={!watch("state")}>
@@ -781,8 +792,10 @@ export function MatrimonyProfileForm({
                 {...register("emailId")}
                 type="email"
                 placeholder="your.email@example.com"
-                className="input"
+                readOnly={!!locked?.emailId}
+                className={`input ${locked?.emailId ? "bg-slate-100 dark:bg-neutral-200 cursor-not-allowed" : ""}`}
               />
+              {locked?.emailId && <p className="mt-1 text-[10px] text-slate-400">From your registration — can&apos;t be changed</p>}
               {errors.emailId && <p className="text-xs text-red-600 mt-1">{errors.emailId.message}</p>}
             </div>
 
@@ -979,8 +992,8 @@ export function MatrimonyProfileForm({
               <PreviewSection title="Personal Details" rows={[
                 ["Full Name", watch("name")],
                 ["Gender", watch("gender") === "MALE" ? "Male" : watch("gender") === "FEMALE" ? "Female" : ""],
-                ["Age", watch("age") ? `${watch("age")} yrs` : ""],
                 ["Date of Birth", watch("dateOfBirth")],
+                ["Age", watch("age") ? `${watch("age")} yrs` : ""],
                 ["Marital Status", watch("maritalStatus") ? (watch("maritalStatus") === "SINGLE" ? "Single" : watch("maritalStatus") === "MARRIED" ? "Married" : watch("maritalStatus") === "DIVORCED" ? "Divorced" : watch("maritalStatus") === "SEPARATED" ? "Separated" : watch("maritalStatus") === "WIDOWED" ? "Widowed" : watch("maritalStatus")) : ""],
                 ["Height", watch("height") ? `${watch("height")} cm` : ""],
                 ["Complexion", watch("complexion")],

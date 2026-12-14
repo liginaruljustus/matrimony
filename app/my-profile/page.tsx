@@ -138,6 +138,7 @@ export default function MyProfilePage() {
                 : null
           }
           onSaved={handleSaved}
+          locked={{ emailId: userData?.email }}
         />
       </div>
     );

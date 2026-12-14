@@ -62,7 +62,12 @@ export async function sendFDCardEmail(
           ${fieldRow("Manglik",          manglikLabel(fdCard.manglik))}
           ${fieldRow("Monthly Income",   fdCard.monthlyIncome ? `₹${fdCard.monthlyIncome}` : null)}
           ${fieldRow("Father Name",      fdCard.fatherName)}
+          ${fieldRow("Father's Occupation", fdCard.fatherOccupation)}
           ${fieldRow("Mother Name",      fdCard.motherName)}
+          ${fieldRow("Mother's Occupation", fdCard.motherOccupation)}
+          ${fieldRow("Brothers",         fdCard.totalBrothers != null ? `${fdCard.totalBrothers} (${fdCard.marriedBrothers ?? 0} married)` : null)}
+          ${fieldRow("Sisters",          fdCard.totalSisters != null ? `${fdCard.totalSisters} (${fdCard.marriedSisters ?? 0} married)` : null)}
+          ${fieldRow("Address",          fdCard.address)}
           ${fieldRow("Contact Person",   fdCard.contactPersonName)}
           ${fieldRow("Contact Number",   fdCard.contactNumber)}
           ${fieldRow("WhatsApp",         fdCard.whatsappNo)}

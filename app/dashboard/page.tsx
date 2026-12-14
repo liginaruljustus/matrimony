@@ -539,6 +539,7 @@ function UserDashboard({ userData, profile, loadError, onRetry }: { userData: Us
                   gender: userData.profileType === "BRIDE" ? "FEMALE" : userData.profileType === "GROOM" ? "MALE" : undefined,
                   religion: userData.religion,
                   familyStatus: userData.familyClass as "MC" | "UC" | "EC" | undefined,
+                  emailId: userData.email,
                 }}
                 defaultProfile={
                   profile
@@ -798,17 +799,24 @@ export default function DashboardPage() {
     }
   }, [session]);
 
+  // Load once per signed-in user. Keyed on the user id, not the session object:
+  // NextAuth hands out a new session object every time the tab regains focus
+  // (e.g. coming back from the phone's photo gallery), and re-loading then reset
+  // the half-filled profile form.
+  const sessionUserId = session?.user?.id;
+  const sessionRole   = session?.user?.role;
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
     } else if (status === "authenticated") {
-      if (session?.user?.role === "ADMIN") {
+      if (sessionRole === "ADMIN") {
         loadAdminStats();
       } else {
         loadUserData();
       }
     }
-  }, [status, session, router, loadAdminStats, loadUserData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, sessionUserId, sessionRole]);
 
   // Loading state
   if (status === "loading" || loading) {

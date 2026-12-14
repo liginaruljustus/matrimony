@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Phone, MessageCircle, Mail, User, Users, Copy,
-  CheckCircle, AlertCircle, CreditCard,
+  CheckCircle, AlertCircle, CreditCard, MapPin,
 } from "lucide-react";
 import { PhotoLightbox } from "@/components/PhotoLightbox";
 import { ProfileIdBadge } from "@/components/ProfileIdBadge";
@@ -26,6 +26,7 @@ type Contact = {
     contactNumber?: string;
     whatsappNo?: string;
     email?: string;
+    address?: string;
   } | null;
 };
 
@@ -219,6 +220,14 @@ export default function ContactDetailsPage() {
                       onCopy={() => copy(cd.email!, `email-${contact.favoriteId}`)}
                       copied={copied === `email-${contact.favoriteId}`}
                       href={`mailto:${cd.email}`}
+                    />
+                  )}
+
+                  {cd?.address && (
+                    <ContactRow
+                      icon={<MapPin size={15} className="text-[#7a1f2b]" />}
+                      label="Address"
+                      value={cd.address}
                     />
                   )}
 

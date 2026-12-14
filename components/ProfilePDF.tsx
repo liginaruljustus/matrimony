@@ -234,6 +234,9 @@ const fmt  = (v: any) => (v !== null && v !== undefined && v !== "" ? String(v) 
 const fmtH = (v: any) => (v ? `${v} cm` : "—");
 const fmtW = (v: any) => (v ? `${v} kg` : "—");
 const fmtI = (v: any) => (v != null && v !== "" ? `Rs. ${Number(v).toLocaleString("en-IN")}/month` : "—");
+/** "2 (1 married)" — siblings total with the married count. */
+const fmtSib = (total: any, married: any) =>
+  total == null || total === "" ? "—" : `${total} (${married ?? 0} married)`;
 const fmtFS = (v: any) =>
   v === "MC" ? "Middle Class" : v === "UC" ? "Upper Class" : v === "EC" ? "Elite Class" : fmt(v);
 const fmtDOB = (v: any) => {
@@ -285,8 +288,10 @@ const PDF_DEFAULTS: PdfSettings = {
 function ProfileDocument({ profile, user, pdfSettings }: { profile: any; user: any; pdfSettings: PdfSettings }) {
   const p = profile ?? {};
   const cfg        = pdfSettings;
-  const name       = user?.name ?? p.name ?? "Profile";
   const profileId  = user?.profileId ?? "—";
+  // The Additional-Details export is anonymous: it can be forwarded, so it never
+  // carries the person's name — the Profile ID is the heading instead.
+  const name       = cfg.adOnly ? profileId : (user?.name ?? p.name ?? "Profile");
   const status     = cfg.adOnly ? "Additional Details" : (STATUS_LABEL[p.profileStatus] ?? "Draft");
   const initial    = name.charAt(0).toUpperCase();
   const photos: string[] = Array.isArray(p.photos) ? p.photos : [];
@@ -301,7 +306,7 @@ function ProfileDocument({ profile, user, pdfSettings }: { profile: any; user: a
           <View style={styles.headerInfo}>
             <Text style={styles.headerName}>{name}</Text>
             <Text style={styles.headerSub}>
-              Profile ID: {profileId}
+              {cfg.adOnly ? "Additional Details" : `Profile ID: ${profileId}`}
               {p.age ? `  ·  ${p.age} yrs` : ""}
               {p.gender ? `  ·  ${p.gender === "MALE" ? "Groom" : "Bride"}` : ""}
               {p.religion ? `  ·  ${religionLabel(p.religion)}` : ""}
@@ -386,14 +391,12 @@ function ProfileDocument({ profile, user, pdfSettings }: { profile: any; user: a
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Family Details</Text>
             <View style={styles.grid}>
-              {!(cfg.adOnly && !p.fatherName) && <Field label="Father's Name" value={fmt(p.fatherName)} />}
+              <Field label="Father's Name"        value={fmt(p.fatherName)} />
               <Field label="Father's Occupation"  value={fmt(p.fatherOccupation)} />
-              {!(cfg.adOnly && !p.motherName) && <Field label="Mother's Name" value={fmt(p.motherName)} />}
+              <Field label="Mother's Name"        value={fmt(p.motherName)} />
               <Field label="Mother's Occupation"  value={fmt(p.motherOccupation)} />
-              <Field label="Brothers (Total)"     value={fmt(p.totalBrothers)} />
-              <Field label="Brothers (Married)"   value={fmt(p.marriedBrothers)} />
-              <Field label="Sisters (Total)"      value={fmt(p.totalSisters)} />
-              <Field label="Sisters (Married)"    value={fmt(p.marriedSisters)} />
+              <Field label="Brothers"             value={fmtSib(p.totalBrothers, p.marriedBrothers)} />
+              <Field label="Sisters"              value={fmtSib(p.totalSisters, p.marriedSisters)} />
               <Field label="Family Status"        value={fmtFS(p.familyStatus)} />
               <Field label="House Details"        value={fmt(p.houseDetails)} />
             </View>
@@ -449,7 +452,7 @@ function ProfileDocument({ profile, user, pdfSettings }: { profile: any; user: a
           {/* Repeating header band — mirrors the footer design */}
           <View style={styles.pageHeaderBand} fixed>
             <Text style={styles.pageHeaderBrand}>{cfg.pdfCompanyName.toUpperCase()}</Text>
-            <Text style={styles.pageHeaderTitle}>Photos — {name} ({profileId})</Text>
+            <Text style={styles.pageHeaderTitle}>Photos — {cfg.adOnly ? profileId : `${name} (${profileId})`}</Text>
           </View>
           <View style={styles.pageHeaderGold} fixed />
 
@@ -493,7 +496,9 @@ export async function downloadProfilePDF(profile: any, user: any, pdfSettings?: 
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement("a");
   a.href     = url;
-  a.download = `${user?.name ?? "profile"}-lura-matrimony.pdf`;
+  a.download = cfg.adOnly
+    ? `${user?.profileId ?? "profile"}-additional-details.pdf`
+    : `${user?.name ?? "profile"}-lura-matrimony.pdf`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -503,13 +508,17 @@ export async function downloadProfilePDF(profile: any, user: any, pdfSettings?: 
  * Maps the AD card's field names onto the profile shape ProfileDocument expects.
  */
 export async function downloadADCardPDF(card: any) {
-  const profile = {
-    ...card,
-    nativeDistrict: card.district,
-    photos: card.photos?.length ? card.photos : card.photo ? [card.photo] : [],
-  };
-  // The name may be withheld (groom viewing a bride before the Final Payment) —
-  // fall back to the Profile ID for the PDF heading and file name.
-  const user = { name: card.name || card.profileId, profileId: card.profileId };
-  await downloadProfilePDF(profile, user, { adOnly: true });
+  // Only what the Additional Details cover: never the name, address, phone or
+  // email (those stay inside the Contacts tab), even after the Final Payment,
+  // because the PDF can be forwarded to anyone.
+  const profile: Record<string, any> = { ...card };
+  for (const k of AD_PDF_EXCLUDED) delete profile[k];
+  profile.nativeDistrict = card.district;
+  profile.photos = card.photos?.length ? card.photos : card.photo ? [card.photo] : [];
+  await downloadProfilePDF(profile, { profileId: card.profileId }, { adOnly: true });
 }
+
+const AD_PDF_EXCLUDED = [
+  "name", "address", "dateOfBirth", "bio",
+  "contactPersonName", "contactNumber", "whatsappNo", "email", "emailId",
+];

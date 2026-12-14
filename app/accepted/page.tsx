@@ -62,6 +62,7 @@ type AcceptedItem = {
     contactNumber?: string;
     whatsappNo?: string;
     email?: string;
+    address?: string;
   } | null;
 };
 
@@ -259,6 +260,12 @@ function AcceptedGroomCard({ item }: { item: AcceptedItem }) {
                 <p className="flex items-center gap-1.5 text-[11px] text-neutral-700">
                   <MessageCircle size={11} className="text-green-700" />
                   {item.cdCard.whatsappNo}
+                </p>
+              )}
+              {item.cdCard.address && (
+                <p className="flex items-start gap-1.5 text-[11px] text-neutral-700">
+                  <MapPin size={11} className="mt-0.5 shrink-0 text-green-700" />
+                  {item.cdCard.address}
                 </p>
               )}
             </div>

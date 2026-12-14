@@ -89,6 +89,7 @@ export interface CDCard {
   contactNumber?: string;
   whatsappNo?: string;
   email?: string;
+  address?: string;
 }
 
 export interface FDCard {
@@ -179,6 +180,7 @@ export function buildCDCard(user: any, profile: any): CDCard {
     contactNumber:     profile.contactNumber,
     whatsappNo:        profile.whatsappNo,
     email:             user.email,
+    address:           profile.address,
   };
 }
 

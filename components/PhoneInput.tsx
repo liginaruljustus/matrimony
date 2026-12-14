@@ -31,11 +31,15 @@ export function PhoneInput({ value, onChange, placeholder }: Props) {
   const [number, setNumber]     = useState(parsed.number);
 
   // Sync when defaultValues load
+  // Only when the value changes from outside: our own edits round-trip through
+  // `value` too, and re-parsing them could switch the chosen country (e.g. an
+  // empty number reset the code to +91, or "+1" + "868…" parsed as +1868).
   useEffect(() => {
+    if (value === (number ? `${dialCode}${number}` : "")) return;
     const p = parseValue(value);
     setDialCode(p.dialCode);
     setNumber(p.number);
-  }, [value]);
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const maxDigits = DIGIT_LENGTHS[dialCode] ?? DEFAULT_MAX;
 
