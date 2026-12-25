@@ -120,6 +120,47 @@ check("favourite listed", !!favoriteId, r);
 r = await api("POST", "/api/favorites/move-to-payment", { token, body: { favoriteIds: [favoriteId] } });
 check("move to payment", r.status === 200, r);
 
+// Report
+const report = (body) => api("POST", "/api/report", { token, body });
+r = await report({ userId: bride.id, reason: "NOPE" });
+check("report without a valid reason refused", r.status === 400, r);
+r = await report({ userId: groom.id, reason: "FAKE" });
+check("reporting yourself refused", r.status === 400, r);
+r = await report({ userId: bride.id, reason: "FRAUD", description: "Asked for money" });
+check("report a member", r.status === 200, r);
+r = await report({ userId: bride.id, reason: "FAKE" });
+check("second open report refused", r.status === 409, r);
+
+// Block: the bride blocks the groom, and it works both ways
+r = await api("POST", "/api/chat/conversation", { token, body: { otherUserId: bride.id } });
+const conversationId = r.data.conversation?._id;
+const say = (t) => api("POST", "/api/chat", { token: t, body: { conversationId, body: "Hello" } });
+check("message before block", (await say(token)).status === 201);
+const outsider = await register("GROOM");
+const outsiderToken = (await login(outsider.profileId, outsider.autoPassword)).data.token;
+check("outsider can't write in a conversation", (await say(outsiderToken)).status === 404);
+const seesBride = async () => (await api("GET", `/api/profiles/search?profileId=${bride.profileId}`, { token })).data.profiles?.length === 1;
+const openBride = async () => (await api("GET", `/api/profiles/${bride.id}`, { token })).status;
+check("profile page opens before block", (await openBride()) === 200);
+r = await api("POST", "/api/block", { token: brideToken, body: { userId: bride.id } });
+check("blocking yourself refused", r.status === 400, r);
+await api("POST", "/api/block", { token: brideToken, body: { userId: groom.id } });
+r = await api("POST", "/api/block", { token: brideToken, body: { userId: groom.id } });
+check("block (twice is fine)", r.status === 200, r);
+r = await api("GET", "/api/block", { token: brideToken });
+check("blocked list", r.data.blocked?.length === 1 && r.data.blocked[0].profileId === groom.profileId, r);
+r = await api("GET", "/api/block", { token });
+check("blocked member isn't told", r.data.blocked?.length === 0, r);
+check("blocked: not in browse", !(await seesBride()));
+check("blocked: profile page closed", (await openBride()) === 404);
+check("blocked: no messages", (await say(token)).status === 403 && (await say(brideToken)).status === 403);
+r = await api("GET", "/api/favorites", { token });
+check("blocked: favourite looks inactive, no details", r.data.favorites[0].isBrideFrozen && r.data.favorites[0].mdCard === null, r);
+r = await api("POST", "/api/payment/razorpay/order", { token, body: { tier: "FIRST", favoriteIds: [favoriteId] } });
+check("blocked: payment refused", r.status === 400 && /no longer available/.test(r.data.error), r);
+r = await api("DELETE", "/api/block", { token: brideToken, body: { userId: groom.id } });
+check("unblock", r.status === 200 && (await seesBride()) && (await openBride()) === 200, r);
+
 // The website's own cookie sign-in still works
 const csrf = await api("GET", "/api/auth/csrf");
 const cookies = (h) => h.getSetCookie().map((c) => c.split(";")[0]).join("; ");
@@ -144,6 +185,29 @@ check("other phone still signed in", (await api("GET", "/api/user/profile", { to
 for (let i = 0; i < 10; i++) await login(bride.profileId, "wrong");
 r = await login(bride.profileId, bride.autoPassword);
 check("blocked after 10 wrong passwords", r.status === 429, r);
+
+// Delete account
+const remove = (password) => api("DELETE", "/api/account", { token: token2, body: { password } });
+check("delete without password refused", (await remove(undefined)).status === 400);
+check("delete with wrong password refused", (await remove("wrong")).status === 403);
+await mongoose.connect(DB);
+const col = (name) => mongoose.connection.collection(name);
+const gid = new mongoose.Types.ObjectId(groom.id);
+const paid = (await col("payments").insertOne({ userId: gid, amount: 1, tier: "FIRST_PAYMENT", approvalStatus: "PENDING_ADMIN_REVIEW", payerPhone: "9123456781", transactionId: `t-${groom.id}` })).insertedId;
+check("delete while a payment is being checked refused", (await remove(groom.autoPassword)).status === 409);
+await col("payments").updateOne({ _id: paid }, { $set: { approvalStatus: "APPROVED" } });
+r = await remove(groom.autoPassword);
+check("delete account", r.status === 200, r);
+check("signed out after delete", (await api("GET", "/api/user/profile", { token: token2 })).status === 401);
+check("can't sign in after delete", (await login(groom.profileId, groom.autoPassword)).status === 403);
+const [left, leftProfile, leftMessages, leftPayment, brideUser] = await Promise.all([
+  col("users").findOne({ _id: gid }), col("profiles").findOne({ userId: gid }), col("messages").countDocuments({ senderId: gid }),
+  col("payments").findOne({ _id: paid }), col("users").findOne({ _id: new mongoose.Types.ObjectId(bride.id) }),
+]);
+check("personal details erased", left.name === "Deleted member" && !left.phone && !left.email.includes("example.com") && !leftProfile && leftMessages === 0, left);
+check("payment kept, phone removed", !!leftPayment && !leftPayment.payerPhone, leftPayment);
+check("other member untouched", brideUser.name === "Test BRIDE" && brideUser.status === "ACTIVE", brideUser);
+await mongoose.disconnect();
 
 console.log(failed ? `\n${failed} FAILED` : "\nAll passed");
 process.exit(failed ? 1 : 0);

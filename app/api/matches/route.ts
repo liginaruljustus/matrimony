@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { blockedIds } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
@@ -88,7 +89,7 @@ export async function GET() {
 
   // Get all other profiles
   const allProfiles = await ProfileModel.find({
-    userId: { $ne: userId },
+    userId: { $nin: [userId, ...(await blockedIds(userId))] },
   })
     .populate("userId", "name image")
     .lean<any[]>();

@@ -11,6 +11,7 @@
  */
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { blockedIds } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel, UserModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
 
   // Build profile query with mandatory business-rule gates
   const query: Record<string, unknown> = {
-    userId:        { $ne: userId },
+    userId:        { $nin: [userId, ...(await blockedIds(userId))] },
     profileStatus: "APPROVED",          // approved only
     ...liveFilter(),                    // and live now
     isFrozen:      { $ne: true },       // not manually frozen

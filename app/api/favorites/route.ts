@@ -11,6 +11,7 @@
  *  - Unpaid (ACTIVE) favorites shown first, then by createdAt DESC
  */
 import { getSession } from "@/lib/session";
+import { blockedIds, isBlocked } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/models";
 import { buildMDCard, isPaymentLockExpired } from "@/lib/cardGenerator";
@@ -59,13 +60,14 @@ export async function GET() {
       : [];
     const approvedPaymentSet = new Set(approvedPayments.map((p: any) => String(p._id)));
 
+    const blocked = new Set(await blockedIds(session.user.id));
     const enriched = favorites.map((fav: any) => {
       const uid = String(fav.favoriteUserId);
       const u = userMap[uid];
       const p = profileMap[uid];
       const lockExpired = isPaymentLockExpired(fav);
 
-      const isBrideFrozen = !!(u?.isFrozen || u?.isAutoFrozen || p?.isFrozen || p?.isAutoFrozen);
+      const isBrideFrozen = !!(u?.isFrozen || u?.isAutoFrozen || p?.isFrozen || p?.isAutoFrozen || blocked.has(uid));
       const isBrideBanned = !u || u.status === "BANNED" || u.status === "INACTIVE";
       // A frozen bride's details are withheld from the groom — paid or not — and only
       // her Profile ID stays, until she unfreezes. The one exception is a profile whose
@@ -151,7 +153,7 @@ export async function POST(req: Request) {
     }
 
     // Verify the target is a BRIDE
-    if (!targetUser) {
+    if (!targetUser || await isBlocked(session.user.id, favoriteUserId)) {
       return Response.json({ error: "Profile not found" }, { status: 404 });
     }
     if (targetUser.profileType !== "BRIDE") {

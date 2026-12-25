@@ -13,6 +13,7 @@
  *  - Can only accept once (idempotent)
  */
 import { getSession } from "@/lib/session";
+import { isBlocked } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel, NotificationModel } from "@/lib/models";
 
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
       firstPaidAt:    { $exists: true, $ne: null },
     }).lean() as any;
 
-    if (!fav) {
+    if (!fav || await isBlocked(session.user.id, fav.userId)) {
       return Response.json({ error: "Favorite not found or payment not completed" }, { status: 404 });
     }
 

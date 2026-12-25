@@ -504,6 +504,17 @@ shareProofSchema.index({ userId: 1, createdAt: -1 });
 export const ShareProofModel =
   (models && models["ShareProof"]) || model("ShareProof", shareProofSchema);
 
+// ── Blocks — one member blocked another (rules in lib/blocks.ts) ──────────────
+const blockSchema = new Schema(
+  {
+    blockerId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    blockedId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  },
+  { timestamps: true },
+);
+blockSchema.index({ blockerId: 1, blockedId: 1 }, { unique: true });
+export const BlockModel = (models && models["Block"]) || model("Block", blockSchema);
+
 // ── Mobile app sign-ins ─ one per signed-in phone. Only the token's hash is
 // stored; deleting the row signs that phone out. Expired rows are removed by MongoDB.
 const mobileSessionSchema = new Schema(

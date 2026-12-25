@@ -15,6 +15,7 @@
  *  - Recently paid first (firstPaidAt DESC)
  */
 import { getSession } from "@/lib/session";
+import { blockedIds } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/models";
 import { buildADCard } from "@/lib/cardGenerator";
@@ -75,6 +76,7 @@ export async function GET() {
       : [];
     const approvedSecondSet = new Set(approvedSecond.map((p: any) => String(p._id)));
 
+    const blocked = new Set(await blockedIds(session.user.id));
     const now = new Date();
     const allItems = approvedFavs.map((fav: any) => {
       const uid = String(fav.favoriteUserId);
@@ -82,7 +84,7 @@ export async function GET() {
       const p   = profileMap[uid];
       const inboxFrozen = fav.inboxFrozenUntil && new Date(fav.inboxFrozenUntil) > now;
 
-      const isBrideFrozen = !!(u?.isFrozen || u?.isAutoFrozen || p?.isFrozen || p?.isAutoFrozen);
+      const isBrideFrozen = !!(u?.isFrozen || u?.isAutoFrozen || p?.isFrozen || p?.isAutoFrozen || blocked.has(uid));
 
       // AD details are LOCKED during the waiting period — only the
       // bride's Profile ID is shown. After the window ends (or once the

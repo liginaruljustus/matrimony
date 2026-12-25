@@ -19,6 +19,7 @@
  * Sorted: accepted first, then by firstPaidAt DESC (most recent first)
  */
 import { getSession } from "@/lib/session";
+import { blockedIds } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/models";
 import { buildMDCard, buildADCard, buildCDCard } from "@/lib/cardGenerator";
@@ -54,6 +55,7 @@ export async function GET() {
     // Favorites where THIS bride is the target and 1st payment was submitted
     const favs = await FavoriteModel.find({
       favoriteUserId: session.user.id,
+      userId:         { $nin: await blockedIds(session.user.id) },
       firstPaidAt:    { $exists: true, $ne: null },
     }).sort({ isAccepted: -1, firstPaidAt: -1 }).lean() as any[];
 

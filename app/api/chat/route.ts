@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { isBlocked } from "@/lib/blocks";
 import { messageSchema } from "@/lib/validators";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ConversationModel, MessageModel, ProfileModel } from "@/lib/models";
@@ -134,6 +135,16 @@ export async function POST(request: Request) {
   if (!senderId || !conversationId) return NextResponse.json({ message: "Invalid IDs" }, { status: 400 });
 
   await connectToDatabase();
+  // Only the two people in the conversation can write in it
+  const conv = await ConversationModel.findOne({
+    _id: conversationId,
+    $or: [{ participantAId: senderId }, { participantBId: senderId }],
+  }).lean<any>();
+  if (!conv) return NextResponse.json({ message: "Conversation not found" }, { status: 404 });
+  if (await isBlocked(conv.participantAId, conv.participantBId)) {
+    return NextResponse.json({ message: "This profile is not available" }, { status: 403 });
+  }
+
   const message = await MessageModel.create({
     conversationId,
     senderId,

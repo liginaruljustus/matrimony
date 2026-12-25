@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { isBlocked } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ConversationModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
@@ -22,6 +23,9 @@ export async function POST(request: Request) {
 
   const [a, b] = [String(selfId), String(otherId)].sort();
   await connectToDatabase();
+  if (await isBlocked(selfId, otherId)) {
+    return NextResponse.json({ message: "This profile is not available" }, { status: 403 });
+  }
   const conversation = await ConversationModel.findOneAndUpdate(
     { participantAId: toObjectId(a), participantBId: toObjectId(b) },
     { $setOnInsert: { participantAId: toObjectId(a), participantBId: toObjectId(b) } },

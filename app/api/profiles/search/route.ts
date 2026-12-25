@@ -10,6 +10,7 @@
  *  - Filters: profileId, minAge, maxAge, caste, district, familyClass, religion
  */
 import { getSession } from "@/lib/session";
+import { blockedIds } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel } from "@/lib/models";
 import { buildMDCard } from "@/lib/cardGenerator";
@@ -79,7 +80,7 @@ export async function GET(req: Request) {
     if (caste)    profileQuery.caste = new RegExp(caste, "i");
     if (state)    profileQuery.state = state;
     // Only profiles that are live now
-    profileQuery.$and = [liveFilter()];
+    profileQuery.$and = [liveFilter(), { userId: { $nin: await blockedIds(session.user.id) } }];
     if (district) profileQuery.$or = [
       { nativeDistrict: new RegExp(district, "i") },
       { location:       new RegExp(district, "i") },

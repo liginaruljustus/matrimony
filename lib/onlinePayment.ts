@@ -10,6 +10,7 @@
  *    A paid online payment needs no admin review. Safe to call more than once.
  */
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/models";
+import { blockedIds, isBlocked } from "@/lib/blocks";
 import { getPaymentAmounts } from "@/lib/paymentSettings";
 import { runApprovalSideEffects } from "@/lib/paymentApproval";
 import { notifyAdmins } from "@/lib/adminNotify";
@@ -48,7 +49,12 @@ export async function prepareFirstPayment(userId: string, favoriteIds: string[])
   const active = favs.filter((f) => !f.paymentLockExpiresAt || new Date(f.paymentLockExpiresAt) > now);
   if (!active.length) return fail(400, "These profiles are no longer awaiting payment — move them to payment again.");
 
-  const targets = await UserModel.find({ _id: { $in: active.map((f) => f.favoriteUserId) } }).select("familyClass").lean() as any[];
+  const targets = await UserModel.find({ _id: { $in: active.map((f) => f.favoriteUserId) } }).select("familyClass status").lean() as any[];
+  // Blocked or closed since it was moved to payment: never take money for it
+  const blocked = new Set(await blockedIds(userId));
+  if (targets.length < active.length || targets.some((u) => blocked.has(String(u._id)) || (u.status ?? "ACTIVE") !== "ACTIVE")) {
+    return fail(400, "One of these profiles is no longer available. Please remove it and try again.");
+  }
   const classOf = Object.fromEntries(targets.map((u) => [String(u._id), u.familyClass ?? "MC"]));
   const fees = await getPaymentAmounts("FIRST_PAYMENT");
   const amount = active.reduce((sum, f) => sum + (fees[classOf[String(f.favoriteUserId)] ?? "MC"] ?? 500), 0);
@@ -77,7 +83,7 @@ export async function prepareSecondPayment(userId: string, favoriteId: string): 
   const bride = await UserModel.findById(fav.favoriteUserId).select("familyClass isFrozen isAutoFrozen").lean() as any;
   if (!bride) return fail(404, "Bride profile not found");
   const brideProfile = await ProfileModel.findOne({ userId: bride._id }).select("isFrozen isAutoFrozen").lean() as any;
-  if (bride.isFrozen || bride.isAutoFrozen || brideProfile?.isFrozen || brideProfile?.isAutoFrozen) {
+  if (bride.isFrozen || bride.isAutoFrozen || brideProfile?.isFrozen || brideProfile?.isAutoFrozen || await isBlocked(userId, bride._id)) {
     return fail(400, "This profile is currently inactive. The Final Payment will be available when the bride reactivates her profile.");
   }
   const fees = await getPaymentAmounts("SECOND_PAYMENT");

@@ -15,6 +15,7 @@
  *  - Returns total amount due (based on familyClass of each bride)
  */
 import { getSession } from "@/lib/session";
+import { blockedIds } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, SettingsModel } from "@/lib/models";
 import { addDays } from "@/lib/cardGenerator";
@@ -76,13 +77,14 @@ export async function POST(req: Request) {
     const userMap = Object.fromEntries(targetUsers.map((u: any) => [String(u._id), u]));
     const profileMap = Object.fromEntries(targetProfiles.map((p: any) => [String(p.userId), p]));
 
+    const blocked = new Set(await blockedIds(session.user.id));
     for (const fav of favs) {
       const uid = String(fav.favoriteUserId);
       const u = userMap[uid];
       const p = profileMap[uid];
 
       if (!u || !p) { errors.push(`Profile ${uid} not found`); continue; }
-      if (u.isFrozen || u.isAutoFrozen || p.isFrozen || p.isAutoFrozen) {
+      if (u.isFrozen || u.isAutoFrozen || p.isFrozen || p.isAutoFrozen || blocked.has(uid)) {
         errors.push(`${u.profileId ?? uid} profile is inactive`);
         continue;
       }

@@ -10,6 +10,7 @@
  */
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { isBlocked } from "@/lib/blocks";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel, UserModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
@@ -45,6 +46,10 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   const userFrozen    = !!(profile.userId?.isFrozen || profile.userId?.isAutoFrozen);
   const profileFrozen = !!(profile.isFrozen || profile.isAutoFrozen);
   if (!isOwn && (userFrozen || profileFrozen)) {
+    return NextResponse.json({ message: "Profile not found" }, { status: 404 });
+  }
+
+  if (!isOwn && session.user.role !== "ADMIN" && await isBlocked(session.user.id, userId)) {
     return NextResponse.json({ message: "Profile not found" }, { status: 404 });
   }
 
