@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
+import { isLive, liveFilter } from "@/lib/activation";
 
 // Calculate compatibility score between two profiles
 function calculateMatchScore(userProfile: any, candidateProfile: any): number {
@@ -83,16 +84,29 @@ export async function GET() {
   await connectToDatabase();
   const userProfile = await ProfileModel.findOne({ userId }).lean<any>();
 
-  if (!userProfile) {
-    return NextResponse.json({ matches: [] });
+  // Same rules as Browse (/api/profiles/search): only a live groom sees matches,
+  // and only live, unfrozen brides of his religion are listed
+  if (userProfile?.profileType === "BRIDE") return NextResponse.json({ matches: [] });
+  if (!isLive(userProfile)) {
+    return NextResponse.json(
+      { error: "Complete the steps on your Dashboard to make your profile live and see your matches.", activationRequired: true },
+      { status: 403 },
+    );
   }
 
-  // Get all other profiles
-  const allProfiles = await ProfileModel.find({
-    userId: { $ne: userId },
+  const candidates = await ProfileModel.find({
+    userId:        { $ne: userId },
+    profileType:   "BRIDE",
+    profileStatus: "APPROVED",
+    religion:      userProfile.religion,
+    isFrozen:      { $ne: true },
+    isAutoFrozen:  { $ne: true },
+    ...liveFilter(),
   })
-    .populate("userId", "name image")
+    .populate("userId", "profileId status isFrozen isAutoFrozen")
     .lean<any[]>();
+  const allProfiles = candidates.filter(({ userId: u }) =>
+    u && (u.status ?? "ACTIVE") === "ACTIVE" && !u.isFrozen && !u.isAutoFrozen);
 
   // Calculate scores and sort
   const matchedProfiles = allProfiles
@@ -108,11 +122,12 @@ export async function GET() {
         education: profile.education,
         income: profile.income,
         bio: profile.bio,
-        photos: profile.photos ?? [],
+        // Names and photos never leave the server here: Profile ID only
+        photos: [],
         user: {
           id: String(profile.userId?._id || profile.userId),
-          name: String(profile.userId?.name || "Unknown"),
-          image: profile.userId?.image || null,
+          name: String(profile.userId?.profileId ?? ""),
+          image: null,
         },
       };
     })

@@ -135,6 +135,13 @@ export async function POST(request: Request) {
   if (!senderId || !conversationId) return NextResponse.json({ message: "Invalid IDs" }, { status: 400 });
 
   await connectToDatabase();
+  // Only the two people in the conversation can write in it
+  const conv = await ConversationModel.exists({
+    _id: conversationId,
+    $or: [{ participantAId: senderId }, { participantBId: senderId }],
+  });
+  if (!conv) return NextResponse.json({ message: "Conversation not found" }, { status: 404 });
+
   const message = await MessageModel.create({
     conversationId,
     senderId,
