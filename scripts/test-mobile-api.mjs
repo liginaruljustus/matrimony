@@ -62,7 +62,7 @@ const token2 = (await login(groom.profileId, groom.autoPassword)).data.token;
 
 // Every member GET the app needs: works with the token, refused without
 const GETS = ["/api/user/profile", "/api/activation", "/api/favorites", "/api/inbox",
-  "/api/notifications", "/api/payments", "/api/contact-details", "/api/matches",
+  "/api/notifications", "/api/payments", "/api/contact-details",
   "/api/settings/payment", "/api/chat", "/api/profile/edit-request", "/api/share-proof"];
 await Promise.all(GETS.map(async (url) => {
   const [yes, no] = await Promise.all([api("GET", url, { token }), api("GET", url)]);
@@ -73,6 +73,9 @@ r = await api("GET", "/api/user/profile", { token: "made-up" });
 check("made-up token refused", r.status === 401, r);
 r = await api("GET", "/api/profiles/search", { token });
 check("browsing closed until live", r.status === 403 && r.data.activationRequired, r);
+r = await api("GET", "/api/matches", { token });
+check("matches closed until live", r.status === 403 && r.data.activationRequired, r);
+check("matches need sign-in", (await api("GET", "/api/matches")).status === 401);
 r = await api("GET", "/api/admin/users", { token });
 check("admin API refused", [401, 403].includes(r.status), r);
 
@@ -112,6 +115,9 @@ await mongoose.connection.collection("profiles").updateMany({ userId: { $in: ids
 await mongoose.disconnect();
 r = await api("GET", `/api/profiles/search?profileId=${bride.profileId}`, { token });
 check("browse finds the bride", r.status === 200 && r.data.profiles?.length === 1, r);
+const inMatches = async () => (await api("GET", "/api/matches", { token })).data.matches ?? [];
+r = await inMatches();
+check("matches: no names or photos", r.length > 0 && r.every((m) => !m.photos.length && /\d{6}/.test(m.user.name)), r);
 r = await api("POST", "/api/favorites", { token, body: { favoriteUserId: bride.id } });
 check("add favourite", r.status === 200, r);
 r = await api("GET", "/api/favorites", { token });
@@ -152,6 +158,7 @@ check("blocked list", r.data.blocked?.length === 1 && r.data.blocked[0].profileI
 r = await api("GET", "/api/block", { token });
 check("blocked member isn't told", r.data.blocked?.length === 0, r);
 check("blocked: not in browse", !(await seesBride()));
+check("blocked: not in matches", !(await inMatches()).some((m) => m.userId === bride.id));
 check("blocked: profile page closed", (await openBride()) === 404);
 check("blocked: no messages", (await say(token)).status === 403 && (await say(brideToken)).status === 403);
 r = await api("GET", "/api/favorites", { token });

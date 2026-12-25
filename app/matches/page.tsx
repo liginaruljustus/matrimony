@@ -47,8 +47,8 @@ export default function MatchesPage() {
       try {
         setLoading(true);
         const res = await fetch("/api/matches");
-        if (!res.ok) throw new Error("Failed to load matches");
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error ?? "Failed to load matches. Please try again later.");
         setMatches(data.matches ?? []);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load matches");
@@ -135,7 +135,6 @@ export default function MatchesPage() {
               <div className="text-center">
                 <p className="text-2xl mb-2">⚠️</p>
                 <p className="text-red-700 font-bold">{error}</p>
-                <p className="text-sm text-red-600 mt-2">Please try again later</p>
               </div>
             </div>
           ) : filteredMatches.length === 0 ? (
