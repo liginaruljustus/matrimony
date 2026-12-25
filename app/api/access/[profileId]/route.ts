@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { PaymentModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
@@ -10,7 +9,7 @@ export async function GET(
   { params }: { params: { profileId: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }

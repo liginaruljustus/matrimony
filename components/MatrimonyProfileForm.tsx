@@ -12,6 +12,7 @@ import { STATES, DEFAULT_STATE, districtsOf, stateOfDistrict, normalizeState } f
 import { zodResolver } from "@hookform/resolvers/zod";
 import { matrimonyProfileSchema } from "@/lib/validators";
 import { z } from "zod";
+import { PROFILE_EDIT_GAP_DAYS } from "@/lib/profileEdit";
 import { updateMatrimonyProfileAction } from "@/app/actions/profileActions";
 import Image from "next/image";
 import { X, ImagePlus, AlertCircle, CheckCircle } from "lucide-react";
@@ -184,7 +185,7 @@ export function MatrimonyProfileForm({
     setMessage(null);
     const result = await updateMatrimonyProfileAction({ ...data, photos }, true);
     if (result.ok) {
-      setMessage({ text: "Profile submitted & locked 🎉 Contact the admin for any changes.", ok: true });
+      setMessage({ text: `Profile submitted & locked 🎉 You can edit it again after ${PROFILE_EDIT_GAP_DAYS} days.`, ok: true });
       onSaved?.();
       setTimeout(() => window.location.reload(), 2000);
     } else {
@@ -962,7 +963,7 @@ export function MatrimonyProfileForm({
           <h3 className="text-lg font-semibold text-primary">Preview Your Profile</h3>
             <p className="-mt-2 text-xs text-slate-500 dark:text-neutral-600">
               Please review every detail carefully. After you submit, your profile will be
-              <strong> locked</strong> and you will need to contact the admin for any changes.
+              <strong> locked</strong> and you can edit it again only after {PROFILE_EDIT_GAP_DAYS} days.
             </p>
 
             {/* Photo + name header */}
@@ -1115,8 +1116,7 @@ export function MatrimonyProfileForm({
             </div>
             <p className="mt-3 text-sm leading-relaxed text-neutral-600">
               Once you submit, your profile will be <strong>locked</strong> and you will
-              <strong> not be able to edit it</strong> yourself. To make any changes afterwards,
-              you will need to <strong>contact the admin</strong>.
+              <strong> not be able to edit it</strong> for the next {PROFILE_EDIT_GAP_DAYS} days.
             </p>
             <p className="mt-2 text-sm font-semibold text-neutral-800">
               Have you reviewed all your details and want to continue?

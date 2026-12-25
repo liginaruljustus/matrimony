@@ -8,8 +8,7 @@
  * unlocks contact details on both sides.
  * Recently paid first (secondPaidAt DESC).
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/models";
 import { buildCDCard } from "@/lib/cardGenerator";
@@ -17,7 +16,7 @@ import { autoApproveDuePayments } from "@/lib/paymentApproval";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

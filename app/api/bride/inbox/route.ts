@@ -18,8 +18,7 @@
  * on both sides, mirroring what the groom sees of the bride.
  * Sorted: accepted first, then by firstPaidAt DESC (most recent first)
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/models";
 import { buildMDCard, buildADCard, buildCDCard } from "@/lib/cardGenerator";
@@ -27,7 +26,7 @@ import { autoApproveDuePayments } from "@/lib/paymentApproval";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

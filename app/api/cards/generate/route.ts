@@ -4,15 +4,14 @@
  * Marks all 4 card types as generated on the profile.
  * Body: { profileId: string }   (the profile's _id in MongoDB)
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel, UserModel } from "@/lib/models";
 import { buildMDCard, buildADCard, buildCDCard, buildFDCard } from "@/lib/cardGenerator";
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (session?.user?.role !== "ADMIN") {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }

@@ -3,15 +3,14 @@
  *   { razorpay_order_id, razorpay_payment_id, razorpay_signature }  (from Razorpay Checkout)
  * Checks the signature, confirms the payment with Razorpay, and completes it.
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { PaymentModel } from "@/lib/models";
 import { verifyCheckoutSignature } from "@/lib/razorpay";
 import { completeOnlinePayment } from "@/lib/onlinePayment";
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } =

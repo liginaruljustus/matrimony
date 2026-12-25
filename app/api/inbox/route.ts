@@ -14,8 +14,7 @@
  *    the AD card is still locked, so the groom knows she has responded.
  *  - Recently paid first (firstPaidAt DESC)
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel, FavoriteModel, PaymentModel } from "@/lib/models";
 import { buildADCard } from "@/lib/cardGenerator";
@@ -24,7 +23,7 @@ import { getPaymentAmounts } from "@/lib/paymentSettings";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

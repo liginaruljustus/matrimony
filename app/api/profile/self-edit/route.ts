@@ -3,14 +3,13 @@
  * so they can edit it. Allowed once PROFILE_EDIT_GAP_DAYS have passed since
  * they last submitted; submitting again locks it and starts a new gap.
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel } from "@/lib/models";
 import { nextSelfEditDate, PROFILE_EDIT_GAP_DAYS } from "@/lib/profileEdit";
 
 export async function POST() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id || session.user.role === "ADMIN") {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }

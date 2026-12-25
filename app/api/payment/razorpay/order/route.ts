@@ -4,8 +4,7 @@
  *   { tier: "SECOND", favoriteId: string }      Final Payment for one accepted bride
  * Returns what the Razorpay Checkout needs. The amount is calculated on the server.
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { razorpayConfigured, razorpayTestMode } from "@/lib/razorpay";
 import { prepareFirstPayment, prepareSecondPayment, startOnlinePayment } from "@/lib/onlinePayment";
@@ -16,7 +15,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
   if (!razorpayConfigured()) {
     return Response.json({ error: "Online payment is being set up. Please try again shortly." }, { status: 503 });

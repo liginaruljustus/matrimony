@@ -4,8 +4,7 @@
  *   PENDING share proof, confirmed by a click on their personal link or by an admin.
  * GET  /api/share-proof — the member's latest share proof.
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel, ShareProofModel, UserModel } from "@/lib/models";
 import { cloudinary } from "@/lib/cloudinary";
@@ -15,14 +14,14 @@ import { latestShareProof } from "@/lib/shareProof";
 const MAX_BYTES = 8 * 1024 * 1024;
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
   await connectToDatabase();
   return Response.json({ proof: await latestShareProof(session.user.id) });
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const form = await req.formData().catch(() => null);

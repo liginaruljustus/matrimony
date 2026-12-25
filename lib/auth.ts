@@ -1,8 +1,8 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel } from "@/lib/models";
+import { checkCredentials } from "@/lib/credentials";
 import { runAutoFreezeIfDue } from "@/lib/autoFreeze";
 
 const STATUS_REFRESH_INTERVAL_MS = 5 * 60 * 1000; // re-read DB every 5 minutes
@@ -23,39 +23,8 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.profileId || !credentials?.password) return null;
-        await connectToDatabase();
-
-        const identifier = credentials.profileId.trim();
-        const isEmail = identifier.includes("@");
-        const user = await UserModel.findOne(
-          isEmail ? { email: identifier.toLowerCase() } : { profileId: identifier.toUpperCase() },
-        ).lean<any>();
+        const user = await checkCredentials(credentials.profileId, credentials.password);
         if (!user) return null;
-
-        // Email sign-in is reserved for admins — every regular user has a
-        // Profile ID from the moment they register and must use it.
-        if (isEmail && user.role !== "ADMIN") {
-          throw new Error("PLEASE_USE_PROFILE_ID");
-        }
-
-        // Block suspended / banned accounts before password check
-        if (user.status && user.status !== "ACTIVE") {
-          // Throw so NextAuth surfaces a specific error the login page can read
-          throw new Error(
-            user.status === "SUSPENDED"
-              ? "ACCOUNT_SUSPENDED"
-              : user.status === "BANNED"
-              ? "ACCOUNT_BANNED"
-              : "ACCOUNT_INACTIVE",
-          );
-        }
-
-        const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
-        if (!isValid) return null;
-
-        // Update lastActivity on login
-        await UserModel.findByIdAndUpdate(user._id, { $set: { lastActivity: new Date(), lastLogin: new Date() } });
-        await runAutoFreezeIfDue();
 
         return {
           id:          String(user._id),

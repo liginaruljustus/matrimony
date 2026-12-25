@@ -11,8 +11,7 @@
  * on the groom's familyClass instead of the bride's. Do not restore it.
  */
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { PaymentModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
@@ -20,7 +19,7 @@ import { toObjectId } from "@/lib/mongoUtils";
 /** List the current user's payment submissions (most-recent first). */
 export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }

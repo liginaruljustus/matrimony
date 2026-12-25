@@ -504,6 +504,28 @@ shareProofSchema.index({ userId: 1, createdAt: -1 });
 export const ShareProofModel =
   (models && models["ShareProof"]) || model("ShareProof", shareProofSchema);
 
+// ── Mobile app sign-ins ─ one per signed-in phone. Only the token's hash is
+// stored; deleting the row signs that phone out. Expired rows are removed by MongoDB.
+const mobileSessionSchema = new Schema(
+  {
+    userId:    { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    tokenHash: { type: String, required: true, unique: true },
+    device:    { type: String, maxlength: 100 },
+    expiresAt: { type: Date, required: true, expires: 0 },
+  },
+  { timestamps: true },
+);
+export const MobileSessionModel =
+  (models && models["MobileSession"]) || model("MobileSession", mobileSessionSchema);
+
+// Wrong passwords on the app login, kept for 15 minutes (see /api/mobile/login)
+const mobileLoginFailureSchema = new Schema({
+  profileId: { type: String, required: true, index: true },
+  at:        { type: Date, default: Date.now, expires: 15 * 60 },
+});
+export const MobileLoginFailureModel =
+  (models && models["MobileLoginFailure"]) || model("MobileLoginFailure", mobileLoginFailureSchema);
+
 export type UserDoc = InferSchemaType<typeof userSchema>;
 export type ProfileDoc = InferSchemaType<typeof profileSchema>;
 export type FavoriteDoc = InferSchemaType<typeof favoriteSchema>;

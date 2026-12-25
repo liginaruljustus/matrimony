@@ -2,15 +2,14 @@
  * GET  /api/notifications        — list user's notifications (newest first, max 50)
  * POST /api/notifications/read   — mark all as read (handled in /read/route.ts)
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { NotificationModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

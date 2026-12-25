@@ -4,8 +4,7 @@
  * Returns payment details (UPI ID, bank) for any authenticated user.
  * This is a non-admin endpoint — only exposes payment contact info, never admin-only fields.
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { SettingsModel } from "@/lib/models";
 import { DEFAULT_FIRST_PAYMENT_AMOUNTS, DEFAULT_SECOND_PAYMENT_AMOUNTS } from "@/lib/paymentSettings";
@@ -24,7 +23,7 @@ const DEFAULTS = {
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

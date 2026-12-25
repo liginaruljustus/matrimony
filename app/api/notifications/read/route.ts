@@ -3,15 +3,14 @@
  * Marks all (or specific) notifications as read for the current user.
  * Body: { ids?: string[] }  — omit to mark all as read
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { NotificationModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

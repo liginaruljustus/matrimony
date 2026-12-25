@@ -7,14 +7,13 @@
  * Security: only URLs that already exist in the profile are accepted.
  * Any foreign URL is silently stripped before saving.
  */
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel } from "@/lib/models";
 import { toObjectId } from "@/lib/mongoUtils";
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) {
     return Response.json({ message: "Unauthorized" }, { status: 401 });
   }

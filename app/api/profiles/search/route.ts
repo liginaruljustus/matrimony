@@ -9,8 +9,7 @@
  *  - Newly uploaded first (createdAt DESC)
  *  - Filters: profileId, minAge, maxAge, caste, district, familyClass, religion
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel, ProfileModel } from "@/lib/models";
 import { buildMDCard } from "@/lib/cardGenerator";
@@ -18,7 +17,7 @@ import { isLive, liveFilter } from "@/lib/activation";
 
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     if (!session?.user?.id) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

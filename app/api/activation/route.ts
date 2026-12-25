@@ -8,8 +8,7 @@
  *      Sharing the poster/video is confirmed separately (POST /api/share-proof,
  *      then a click on the member's personal link or an admin review).
  */
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ProfileModel, UserModel } from "@/lib/models";
 import {
@@ -68,14 +67,14 @@ function view({ profile, user, settings, proof }: Awaited<ReturnType<typeof load
 }
 
 export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
   await connectToDatabase();
   return Response.json(view(await load(session.user.id), pickFrom(req.url)));
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
