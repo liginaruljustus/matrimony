@@ -10,11 +10,19 @@ const icon = (name: IconName) => ({ color, size }: { color: any; size: number })
 export default function TabsLayout() {
   const { member, error, reload } = useSession();
   if (!member) return <Loading error={error} onRetry={() => void reload()} />;
+  const groom = member.profileType === "GROOM";
   return (
     <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.muted }}>
       <Tabs.Screen name="index" options={{ title: t.tabs.home, tabBarIcon: icon("home") }} />
-      <Tabs.Screen name="profile" options={{ title: t.tabs.profile, tabBarIcon: icon("user") }} />
-      <Tabs.Screen name="account" options={{ title: t.tabs.account, tabBarIcon: icon("settings") }} />
+      <Tabs.Protected guard={groom}>
+        <Tabs.Screen name="browse" options={{ title: t.tabs.browse, tabBarIcon: icon("search") }} />
+        <Tabs.Screen name="favourites" options={{ title: t.tabs.favourites, tabBarIcon: icon("heart") }} />
+        <Tabs.Screen name="inbox" options={{ title: t.tabs.inbox, tabBarIcon: icon("inbox") }} />
+      </Tabs.Protected>
+      <Tabs.Protected guard={!groom}>
+        <Tabs.Screen name="proposals" options={{ title: t.tabs.proposals, tabBarIcon: icon("inbox") }} />
+      </Tabs.Protected>
+      <Tabs.Screen name="contacts" options={{ title: t.tabs.contacts, tabBarIcon: icon("phone") }} />
     </Tabs>
   );
 }

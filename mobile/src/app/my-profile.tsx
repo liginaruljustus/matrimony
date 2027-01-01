@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { calculateAge } from "@/lib/age";
 import { ProfileSections } from "~/components/Details";
 import { EditCard, StatusBadge } from "~/components/ProfileStatus";
-import { Body, Card, Heading, Hint, Screen, Title } from "~/components/ui";
+import { Body, Card, Heading, Hint, Screen } from "~/components/ui";
 import { registeredValues } from "~/lib/profileFields";
 import { useSession } from "~/lib/session";
 import { t } from "~/lib/strings";
@@ -14,8 +14,7 @@ export default function MyProfile() {
   if (!member) return null;
   const photo = profile?.photos?.[0];
   return (
-    <Screen>
-      <Title>{t.tabs.profile}</Title>
+    <Screen edges={["bottom"]}>
       <Card style={{ flexDirection: "row", alignItems: "center" }}>
         {photo ? <Image source={photo} style={s.photo} contentFit="cover" accessibilityLabel={t.form.photo} /> : null}
         <View style={{ flex: 1, gap: 6 }}><Heading>{member.name}</Heading><Hint>{member.profileId}</Hint><StatusBadge profile={profile} /></View>

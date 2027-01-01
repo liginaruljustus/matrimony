@@ -20,3 +20,7 @@ export const colors = {
   info: "#1d4ed8",
   infoSoft: "#eff6ff",
 };
+/** Family class badge: [background, text] */
+export const classColors: Record<string, [string, string]> = {
+  MC: ["#dcfce7", "#15803d"], UC: ["#fce7f3", "#be185d"], EC: ["#dbeafe", "#1d4ed8"],
+};

@@ -21,6 +21,9 @@ function Screens() {
       <Stack.Protected guard={!!userId}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="edit-profile" options={{ headerShown: true, title: t.form.title }} />
+        <Stack.Screen name="my-profile" options={{ headerShown: true, title: t.home.myProfile }} />
+        <Stack.Screen name="account" options={{ headerShown: true, title: t.home.account }} />
+        <Stack.Screen name="bride/[id]" options={{ headerShown: true, title: t.card.profile }} />
       </Stack.Protected>
       <Stack.Protected guard={!userId}>
         <Stack.Screen name="login" />

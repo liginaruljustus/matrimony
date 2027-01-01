@@ -4,15 +4,16 @@ import { colors } from "~/lib/theme";
 import { t } from "~/lib/strings";
 import { FORM_STEPS, displayValue } from "~/lib/profileFields";
 
-/** The whole profile, section by section. Fields left empty are not shown. */
-export function ProfileSections({ values }: { values: Record<string, any> }) {
+/** The whole profile, section by section. Fields left empty are not shown. `plain`: inside another card. */
+export function ProfileSections({ values, plain }: { values: Record<string, any>; plain?: boolean }) {
+  const Box = plain ? View : Card;
   return FORM_STEPS.map((fields, i) => {
     const rows = fields.map((f) => [t.fields[f.name].replace(/ \(.*\)$/, ""), displayValue(f.name, values[f.name])]).filter(([, v]) => v);
     return rows.length ? (
-      <Card key={i}>
-        <Heading>{t.form.steps[i]}</Heading>
+      <Box key={i} style={plain && { gap: 8 }}>
+        <Heading>{t.card.sections[i]}</Heading>
         <View>{rows.map(([label, value]) => <DetailRow key={label} label={label} value={value} />)}</View>
-      </Card>
+      </Box>
     ) : null;
   });
 }

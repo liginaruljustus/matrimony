@@ -16,6 +16,9 @@ import { UserModel, ProfileModel } from "@/lib/models";
 import { buildMDCard } from "@/lib/cardGenerator";
 import { isLive, liveFilter } from "@/lib/activation";
 
+/** Matches the text as typed: caste names contain brackets and dots. */
+const contains = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+
 export async function GET(req: Request) {
   try {
     const session = await getSession();
@@ -77,22 +80,22 @@ export async function GET(req: Request) {
       if (minAge !== null) profileQuery.age.$gte = minAge;
       if (maxAge !== null) profileQuery.age.$lte = maxAge;
     }
-    if (caste)    profileQuery.caste = new RegExp(caste, "i");
+    if (caste)    profileQuery.caste = contains(caste);
     if (state)    profileQuery.state = state;
     // Only profiles that are live now
     profileQuery.$and = [liveFilter(), { userId: { $nin: await blockedIds(session.user.id) } }];
     if (district) profileQuery.$or = [
-      { nativeDistrict: new RegExp(district, "i") },
-      { location:       new RegExp(district, "i") },
+      { nativeDistrict: contains(district) },
+      { location:       contains(district) },
     ];
     // Auto-restrict by groom's religion — only show brides of the same religion
     if (groomReligion) {
       profileQuery.religion = groomReligion;
     }
     if (familyClass)     profileQuery.familyClass   = familyClass;
-    if (nakshatra)       profileQuery.nakshatra     = new RegExp(nakshatra, "i");
+    if (nakshatra)       profileQuery.nakshatra     = contains(nakshatra);
     if (maritalStatus)   profileQuery.maritalStatus = maritalStatus;
-    if (complexion)      profileQuery.complexion    = new RegExp(complexion, "i");
+    if (complexion)      profileQuery.complexion    = contains(complexion);
     if (minHeight || maxHeight) {
       profileQuery.height = {};
       if (minHeight) profileQuery.height.$gte = minHeight;
@@ -101,7 +104,7 @@ export async function GET(req: Request) {
 
     // If searching by profile ID — find the user first
     if (profileIdFilter) {
-      const matchedUser = await UserModel.findOne({ profileId: new RegExp(profileIdFilter, "i") }).lean() as any;
+      const matchedUser = await UserModel.findOne({ profileId: contains(profileIdFilter) }).lean() as any;
       if (matchedUser) {
         profileQuery.userId = matchedUser._id;
       } else {

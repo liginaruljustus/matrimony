@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { router } from "expo-router";
 import { RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Activation } from "~/components/Activation";
 import { EditCard, StatusBadge, isWaiting, statusKey } from "~/components/ProfileStatus";
-import { Body, Card, Heading, Notice, Screen } from "~/components/ui";
+import { Body, Button, Card, Heading, Notice, Screen } from "~/components/ui";
 import { formatDate } from "~/lib/format";
 import { useSession } from "~/lib/session";
 import { t } from "~/lib/strings";
@@ -22,6 +23,10 @@ export default function Home() {
       <View style={s.hero}>
         <Text accessibilityRole="header" style={s.welcome}>{t.home.welcome(member.name)}</Text>
         <Text style={s.sub}>{[groom ? t.home.groom : t.home.bride, member.familyClass, member.profileId].filter(Boolean).join("  ·  ")}</Text>
+      </View>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Button title={t.home.myProfile} icon="user" variant="outline" style={{ flex: 1 }} onPress={() => router.push("/my-profile")} />
+        <Button title={t.home.account} icon="settings" variant="outline" style={{ flex: 1 }} onPress={() => router.push("/account")} />
       </View>
       {error ? <Notice tone="error">{error}</Notice> : null}
       {member.isFrozen || member.isAutoFrozen ? <Notice tone="info">{member.isAutoFrozen ? t.home.autoFrozen : t.home.frozen}</Notice> : null}

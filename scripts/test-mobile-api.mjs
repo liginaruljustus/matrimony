@@ -115,6 +115,9 @@ await mongoose.connection.collection("profiles").updateMany({ userId: { $in: ids
 await mongoose.disconnect();
 r = await api("GET", `/api/profiles/search?profileId=${bride.profileId}`, { token });
 check("browse finds the bride", r.status === 200 && r.data.profiles?.length === 1, r);
+check("browse: no name or photo", !r.data.profiles[0].name && !r.data.profiles[0].photo, r);
+r = await api("GET", `/api/profiles/search?caste=${encodeURIComponent("Nadar (")}`, { token });
+check("browse: brackets in a caste are plain text", r.status === 200 && r.data.total === 0, r);
 const inMatches = async () => (await api("GET", "/api/matches", { token })).data.matches ?? [];
 r = await inMatches();
 check("matches: no names or photos", r.length > 0 && r.every((m) => !m.photos.length && /\d{6}/.test(m.user.name)), r);

@@ -3,7 +3,7 @@ import { Linking, Text, View } from "react-native";
 import Constants from "expo-constants";
 import * as Clipboard from "expo-clipboard";
 import { DetailRow } from "~/components/Details";
-import { Button, Card, Confirm, Heading, Hint, LinkText, Screen, Title } from "~/components/ui";
+import { Button, Card, Confirm, Heading, Hint, LinkText, Screen } from "~/components/ui";
 import { SITE_URL } from "~/lib/api";
 import { optionLabel } from "~/lib/format";
 import { useSession } from "~/lib/session";
@@ -20,8 +20,7 @@ export default function Account() {
   const page = (path: string) => void Linking.openURL(SITE_URL + path).catch(() => {});
 
   return (
-    <Screen>
-      <Title>{t.tabs.account}</Title>
+    <Screen edges={["bottom"]}>
       <Card>
         <Heading>{t.account.title}</Heading>
         <View style={{ gap: 4 }}>
