@@ -1,7 +1,8 @@
 import { Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { DetailRow } from "~/components/Details";
 import { FavouriteButton, Summary } from "~/components/MemberCard";
+import { SafetyActions } from "~/components/SafetyActions";
 import { Body, Card, Heading, Loading, Screen } from "~/components/ui";
 import { displayValue, type FieldName } from "~/lib/profileFields";
 import { t } from "~/lib/strings";
@@ -24,6 +25,7 @@ export default function BrideProfile() {
         <View style={{ flexDirection: "row" }}>
           <FavouriteButton userId={id} added={!!favourites.data?.favorites.some((f) => f.favoriteUserId === id)} onAdded={() => void favourites.load()} />
         </View>
+        <SafetyActions userId={id} profileId={profile.profileId ?? ""} onBlocked={() => router.back()} />
       </Card>
       <Card>
         <Heading>{t.card.details}</Heading>

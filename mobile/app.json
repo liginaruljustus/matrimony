@@ -45,7 +45,15 @@
       "expo-font",
       "expo-image",
       "expo-sharing",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification.png",
+          "color": "#7a1f2b",
+          "defaultChannel": "default"
+        }
+      ]
     ]
   }
 }

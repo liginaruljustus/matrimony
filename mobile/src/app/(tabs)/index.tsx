@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { Activation } from "~/components/Activation";
 import { EditCard, StatusBadge, isWaiting, statusKey } from "~/components/ProfileStatus";
 import { Body, Button, Card, Heading, Notice, Screen } from "~/components/ui";
@@ -8,20 +9,29 @@ import { formatDate } from "~/lib/format";
 import { useSession } from "~/lib/session";
 import { t } from "~/lib/strings";
 import { colors } from "~/lib/theme";
+import { useLoad } from "~/lib/useLoad";
 
 export default function Home() {
   const { userId, member, profile, error, reload } = useSession();
   const [refreshing, setRefreshing] = useState(false);
+  const alerts = useLoad<{ unreadCount: number }>("/api/notifications");
+  const unread = alerts.data?.unreadCount ?? 0;
   const [refreshKey, setRefreshKey] = useState(0);
   if (!member || !userId) return null;
 
   const groom = member.profileType === "GROOM";
-  const refresh = async () => { setRefreshing(true); setRefreshKey((k) => k + 1); await reload(); setRefreshing(false); };
+  const refresh = async () => { setRefreshing(true); setRefreshKey((k) => k + 1); await Promise.all([reload(), alerts.load()]); setRefreshing(false); };
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} colors={[colors.primary]} />}>
       <View style={s.hero}>
-        <Text accessibilityRole="header" style={s.welcome}>{t.home.welcome(member.name)}</Text>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <Text accessibilityRole="header" style={[s.welcome, { flex: 1 }]}>{t.home.welcome(member.name)}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.notifications.open(unread)} hitSlop={12} onPress={() => router.push("/notifications")}>
+            <Feather name="bell" size={24} color="#fff" />
+            {unread ? <View style={s.count}><Text style={s.countText}>{unread > 9 ? "9+" : unread}</Text></View> : null}
+          </Pressable>
+        </View>
         <Text style={s.sub}>{[groom ? t.home.groom : t.home.bride, member.familyClass, member.profileId].filter(Boolean).join("  ·  ")}</Text>
       </View>
       <View style={{ flexDirection: "row", gap: 12 }}>
@@ -30,6 +40,7 @@ export default function Home() {
       </View>
       {error ? <Notice tone="error">{error}</Notice> : null}
       {member.isFrozen || member.isAutoFrozen ? <Notice tone="info">{member.isAutoFrozen ? t.home.autoFrozen : t.home.frozen}</Notice> : null}
+      {member.isFrozen || member.isAutoFrozen ? <Button title={t.safety.unfreeze} icon="unlock" onPress={() => router.push("/freeze")} /> : null}
 
       {/* A new submission or unlock changes the steps, so it reloads with the profile */}
       <Activation key={`${userId}-${!!profile?.isLocked}`} userId={userId} refreshKey={refreshKey} onChange={() => void reload()} />
@@ -53,5 +64,7 @@ export default function Home() {
 const s = StyleSheet.create({
   hero: { backgroundColor: colors.primary, borderRadius: 18, padding: 20, gap: 6 },
   welcome: { color: "#fff", fontSize: 22, fontWeight: "700" },
+  count: { position: "absolute", top: -7, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" },
+  countText: { fontSize: 11, fontWeight: "700", color: colors.primary },
   sub: { color: "#f3dfe2", fontSize: 14 },
 });

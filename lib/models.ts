@@ -1,4 +1,5 @@
 import { Schema, model, models, InferSchemaType } from "mongoose";
+import { sendPush } from "@/lib/push";
 import { RELIGION_VALUES } from "@/lib/religions";
 
 const userSchema = new Schema(
@@ -451,6 +452,9 @@ const notificationSchema = new Schema(
   { timestamps: true },
 );
 notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
+// Every new notification also goes to the member's phones
+notificationSchema.post("save", async function (doc: any) { await sendPush([doc]); });
+notificationSchema.post("insertMany", async function (docs: any) { await sendPush(docs); });
 
 export const NotificationModel =
   (models && models["Notification"]) || model("Notification", notificationSchema);
@@ -523,6 +527,7 @@ const mobileSessionSchema = new Schema(
     userId:    { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     tokenHash: { type: String, required: true, unique: true },
     device:    { type: String, maxlength: 100 },
+    pushToken: { type: String, index: true },   // where this phone gets its alerts (lib/push.ts)
     expiresAt: { type: Date, required: true, expires: 0 },
   },
   { timestamps: true },

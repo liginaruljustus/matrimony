@@ -2,6 +2,7 @@
  * npm run test:mobile — checks the mobile app APIs against "npm run dev:test".
  * Creates test members, so it only runs against this computer's test server.
  */
+import { createServer } from "node:http";
 import mongoose from "mongoose";
 
 const BASE = "http://localhost:3001";
@@ -63,7 +64,7 @@ const token2 = (await login(groom.profileId, groom.autoPassword)).data.token;
 // Every member GET the app needs: works with the token, refused without
 const GETS = ["/api/user/profile", "/api/activation", "/api/favorites", "/api/inbox",
   "/api/notifications", "/api/payments", "/api/contact-details",
-  "/api/settings/payment", "/api/profile/edit-request", "/api/share-proof"];
+  "/api/settings/payment", "/api/profile/edit-request", "/api/share-proof", "/api/block"];
 await Promise.all(GETS.map(async (url) => {
   const [yes, no] = await Promise.all([api("GET", url, { token }), api("GET", url)]);
   check(`GET ${url} with token`, yes.status === 200, yes);
@@ -129,6 +130,72 @@ check("favourite listed", !!favoriteId, r);
 r = await api("POST", "/api/favorites/move-to-payment", { token, body: { favoriteIds: [favoriteId] } });
 check("move to payment", r.status === 200, r);
 
+// Phone alerts: this listens in place of Expo's push service (see dev-test.mjs)
+const alerts = [];
+let gone = false;
+const expo = createServer((req, res) => {
+  let text = "";
+  req.on("data", (d) => { text += d; });
+  req.on("end", () => {
+    const sent = JSON.parse(text);
+    alerts.push(...sent);
+    res.end(JSON.stringify({ data: sent.map(() => (gone ? { status: "error", details: { error: "DeviceNotRegistered" } } : { status: "ok" })) }));
+  });
+});
+await new Promise((ok) => expo.listen(3004, "127.0.0.1", ok));
+const phone = (t, value) => api("POST", "/api/mobile/push-token", { token: t, body: { token: value } });
+check("alerts need sign-in", (await phone(undefined, "ExponentPushToken[bride]")).status === 401);
+check("made-up alert address refused", (await phone(brideToken, "https://example.com")).status === 400);
+check("alerts on for a phone", (await phone(brideToken, "ExponentPushToken[bride]")).status === 200);
+await phone(token, "ExponentPushToken[groom]");
+
+// First payment approved by an admin → bride accepts
+await mongoose.connect(DB);
+const db = (name) => mongoose.connection.collection(name);
+const oid = (id) => new mongoose.Types.ObjectId(id);
+const firstPayment = (await db("payments").insertOne({
+  userId: oid(groom.id), receiverIds: [oid(bride.id)], amount: 1, tier: "FIRST_PAYMENT", status: "PENDING", approvalStatus: "PENDING_ADMIN_REVIEW",
+  paymentDate: new Date(0), transactionId: `first-${groom.id}`, createdAt: new Date(),
+})).insertedId;
+const unpaid = await db("favorites").findOne({ _id: oid(favoriteId) });
+await db("favorites").updateOne({ _id: oid(favoriteId) }, { $set: { firstPaidAt: new Date(), firstPaymentId: firstPayment, status: "PAID" } });
+const pdf = async (t, query = "") => {
+  const res = await fetch(`${BASE}/api/pdf${query}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
+  const bytes = Buffer.from(await res.arrayBuffer());
+  return { status: res.status, ok: res.status === 200 && res.headers.get("content-type") === "application/pdf" && bytes.subarray(0, 5).toString() === "%PDF-", size: bytes.length };
+};
+const details = `?favorite=${favoriteId}`;
+r = await api("GET", "/api/bride/inbox", { token: brideToken });   // approves the overdue payment
+check("bride sees the proposal", r.data.inbox?.length === 1, r);
+check("alerts sent to both", alerts.some((a) => a.to.includes("bride") && /new proposal/.test(a.body)) && alerts.some((a) => a.to.includes("groom") && /approved/.test(a.body)), alerts);
+check("alerts hold no names or Profile IDs", !/Test |[MF]\d{4}/.test(JSON.stringify(alerts)), alerts);
+r = await pdf(brideToken, details);
+check("bride: PDF of the groom", r.ok, r);
+check("groom: no PDF before she accepts", (await pdf(token, details)).status === 404);
+gone = true;
+r = await api("POST", "/api/bride/respond", { token: brideToken, body: { favoriteId, action: "accept" } });
+check("bride accepts", r.status === 200, r);
+check("accepted alert sent", alerts.some((a) => a.to.includes("groom") && /accepted/.test(a.body)), alerts);
+check("phone without the app is forgotten", !(await db("mobilesessions").findOne({ pushToken: "ExponentPushToken[groom]" })));
+await db("favorites").updateOne({ _id: oid(favoriteId) }, { $set: { inboxFrozenUntil: new Date(Date.now() + 864e5) } });
+check("groom: no PDF in the waiting period", (await pdf(token, details)).status === 404);
+await db("favorites").updateOne({ _id: oid(favoriteId) }, { $set: { inboxFrozenUntil: new Date(0) } });
+r = await pdf(token, details);
+check("groom: PDF after the waiting period", r.ok, r);
+r = await pdf(token);
+check("own profile PDF", r.ok, r);
+check("PDF needs sign-in", (await pdf(undefined)).status === 401 && (await pdf(undefined, details)).status === 401);
+const outsider = await register("GROOM");
+check("no PDF for someone else's proposal", (await pdf((await login(outsider.profileId, outsider.autoPassword)).data.token, details)).status === 404);
+await mongoose.disconnect();
+
+// Freeze
+const freeze = (action, password) => api("POST", "/api/profile/freeze", { token: brideToken, body: { action, password } });
+check("freeze with wrong password refused", (await freeze("freeze", "wrong")).status === 403);
+check("freeze", (await freeze("freeze", bride.autoPassword)).status === 200);
+check("frozen: no PDF of her", (await pdf(token, details)).status === 404);
+check("unfreeze", (await freeze("unfreeze", bride.autoPassword)).status === 200 && (await pdf(token, details)).ok);
+
 // Report
 const report = (body) => api("POST", "/api/report", { token, body });
 r = await report({ userId: bride.id, reason: "NOPE" });
@@ -157,8 +224,13 @@ check("blocked member isn't told", r.data.blocked?.length === 0, r);
 check("blocked: not in browse", !(await seesBride()));
 check("blocked: not in matches", !(await inMatches()).some((m) => m.userId === bride.id));
 check("blocked: profile page closed", (await openBride()) === 404);
+check("blocked: no PDF", (await pdf(token, details)).status === 404 && (await pdf(brideToken, details)).status === 404);
 r = await api("GET", "/api/favorites", { token });
 check("blocked: favourite looks inactive, no details", r.data.favorites[0].isBrideFrozen && r.data.favorites[0].mdCard === null, r);
+// Back to waiting for payment, so only the block can refuse it
+await mongoose.connect(DB);
+await db("favorites").replaceOne({ _id: unpaid._id }, unpaid);
+await mongoose.disconnect();
 r = await api("POST", "/api/payment/razorpay/order", { token, body: { tier: "FIRST", favoriteIds: [favoriteId] } });
 check("blocked: payment refused", r.status === 400 && /no longer available/.test(r.data.error), r);
 r = await api("DELETE", "/api/block", { token: brideToken, body: { userId: groom.id } });

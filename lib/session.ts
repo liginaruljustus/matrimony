@@ -38,6 +38,16 @@ export async function endMobileSession() {
   await MobileSessionModel.deleteOne({ tokenHash: hash(token) });
 }
 
+/** Where to send this phone's alerts; null stops them. */
+export async function setPushToken(pushToken: string | null) {
+  const token = bearerToken();
+  if (!token) return;
+  await connectToDatabase();
+  // A phone belongs to one member at a time: the last one who signed in
+  if (pushToken) await MobileSessionModel.updateMany({ pushToken, tokenHash: { $ne: hash(token) } }, { $unset: { pushToken: "" } });
+  await MobileSessionModel.updateOne({ tokenHash: hash(token) }, pushToken ? { $set: { pushToken } } : { $unset: { pushToken: "" } });
+}
+
 async function sessionFromToken(token: string): Promise<Session | null> {
   await connectToDatabase();
   const now = Date.now();

@@ -1,7 +1,7 @@
 /**
  * npm run dev:test — the site and its APIs on http://localhost:3001 with a
  * separate database on this computer, so testing never touches live members.
- * Emails are off. It can run at the same time as "npm run dev".
+ * Emails and phone alerts are off. It can run at the same time as "npm run dev".
  *
  * Data is kept in .testdb/ (git-ignored). Needs MongoDB installed; set MONGOD
  * if mongod isn't in the default Windows folder or on PATH.
@@ -54,6 +54,7 @@ const web = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
     NEXT_DIST_DIR: ".next-test",
     SMTP_USER: "",
     SMTP_PASS: "",
+    EXPO_PUSH_URL: "http://127.0.0.1:3004",   // test:mobile listens here; no real alerts
   },
 });
 const stop = () => { web.kill(); db.kill(); };

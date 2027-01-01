@@ -1,6 +1,7 @@
 /** Who is signed in, and their account and profile as the server has them. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, messageOf, setSignedOutHandler, setToken } from "~/lib/api";
+import { clearPdfs } from "~/lib/pdf";
 import { clearDraft, loadSession, saveSession, type SavedSession } from "~/lib/storage";
 
 export type Member = {
@@ -35,6 +36,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setData(null);
     setError("");
     setSession(next);
+    if (!next) clearPdfs();
   }, []);
 
   useEffect(() => {

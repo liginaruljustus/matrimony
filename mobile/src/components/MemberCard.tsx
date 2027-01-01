@@ -1,7 +1,7 @@
 /** Another member's card, and the pieces shown on it. */
 import { useState, type ReactNode } from "react";
 import { Modal, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { Feather } from "@expo/vector-icons";
 import { formatArea } from "@/lib/districts";
@@ -92,12 +92,12 @@ export function Photo({ source, size = 84 }: { source: string; size?: number }) 
 }
 
 type Loaded = { data: unknown; error: string; refreshing: boolean; load: () => Promise<void>; refresh: () => Promise<void> };
-/** A tab that shows a list from the server: title, pull to refresh, loading and errors. */
-export function ListScreen({ title, subtitle, from, children }: { title: string; subtitle?: string; from: Loaded; children: ReactNode }) {
+/** A page that shows a list from the server: title, pull to refresh, loading and errors. */
+export function ListScreen({ title, subtitle, edges, from, children }: { title?: string; subtitle?: string; edges?: Edge[]; from: Loaded; children: ReactNode }) {
   if (!from.data) return <Loading error={from.error} onRetry={() => void from.load()} />;
   return (
-    <Screen refreshControl={<RefreshControl refreshing={from.refreshing} onRefresh={() => void from.refresh()} tintColor={colors.primary} colors={[colors.primary]} />}>
-      <View style={{ gap: 2 }}><Title>{title}</Title>{subtitle ? <Hint>{subtitle}</Hint> : null}</View>
+    <Screen edges={edges} refreshControl={<RefreshControl refreshing={from.refreshing} onRefresh={() => void from.refresh()} tintColor={colors.primary} colors={[colors.primary]} />}>
+      {title || subtitle ? <View style={{ gap: 2 }}>{title ? <Title>{title}</Title> : null}{subtitle ? <Hint>{subtitle}</Hint> : null}</View> : null}
       {from.error ? <Notice tone="error">{from.error}</Notice> : null}
       {children}
     </Screen>

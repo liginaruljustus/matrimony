@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { ListScreen, Photo } from "~/components/MemberCard";
+import { SafetyActions } from "~/components/SafetyActions";
 import { Card, Heading, Hint, LinkText, Notice } from "~/components/ui";
 import { formatDate } from "~/lib/format";
 import { useSession } from "~/lib/session";
@@ -10,7 +11,7 @@ import { colors } from "~/lib/theme";
 import { useLoad } from "~/lib/useLoad";
 
 type Contact = {
-  favoriteId: string; secondPaidAt: string; name: string; profileId: string; photo: string | null; fatherName: string | null; motherName: string | null;
+  favoriteId: string; favoriteUserId: string; secondPaidAt: string; name: string; profileId: string; photo: string | null; fatherName: string | null; motherName: string | null;
   cdCard: { contactPersonName?: string; contactNumber?: string; whatsappNo?: string; email?: string; address?: string } | null;
 };
 
@@ -51,6 +52,7 @@ function ContactCard({ contact: c }: { contact: Contact }) {
         <Row label={t.contacts.email} value={cd.email} action={t.contacts.mail} link={`mailto:${cd.email}`} />
         <Row label={t.contacts.address} value={cd.address} />
       </View> : <Notice tone="warning">{t.contacts.none}</Notice>}
+      <SafetyActions userId={c.favoriteUserId} profileId={c.profileId} onBlocked={() => {}} />
     </Card>
   );
 }

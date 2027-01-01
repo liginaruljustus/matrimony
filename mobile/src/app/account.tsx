@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { router } from "expo-router";
 import { Linking, Text, View } from "react-native";
 import Constants from "expo-constants";
 import * as Clipboard from "expo-clipboard";
@@ -50,6 +51,11 @@ export default function Account() {
         <LinkText title={t.account.terms} icon="external-link" onPress={() => page("/terms-of-use")} />
         <LinkText title={t.account.privacy} icon="external-link" onPress={() => page("/privacy-policy")} />
         <LinkText title={t.account.contact} icon="external-link" onPress={() => page("/contact")} />
+      </Card>
+      <Card style={{ gap: 18 }}>
+        <LinkText title={member.isFrozen || member.isAutoFrozen ? t.safety.unfreeze : t.safety.freeze} icon={member.isFrozen || member.isAutoFrozen ? "unlock" : "lock"} onPress={() => router.push("/freeze")} />
+        <LinkText title={t.safety.blockedTitle} icon="slash" onPress={() => router.push("/blocked")} />
+        <LinkText title={t.safety.deleteAccount} icon="trash-2" onPress={() => router.push("/delete-account")} />
       </Card>
       <Button title={t.account.signOut} icon="log-out" variant="danger" onPress={() => setAsking(true)} />
       <Hint style={{ textAlign: "center" }}>{t.account.version(Constants.expoConfig?.version ?? "")}</Hint>

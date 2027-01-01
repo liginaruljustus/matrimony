@@ -20,10 +20,14 @@ export const setSignedOutHandler = (fn: () => void) => { onSignedOut = fn; };
 
 type Options = { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; form?: FormData };
 
-export async function api<T = any>(path: string, { method = "GET", body, form }: Options = {}): Promise<T> {
+export const api = <T = any>(path: string, options: Options = {}): Promise<T> => call(path, options, false);
+/** A file the server makes, such as a PDF. */
+export const apiFile = (path: string): Promise<ArrayBuffer> => call(path, {}, true);
+
+async function call(path: string, { method = "GET", body, form }: Options, binary: boolean): Promise<any> {
   const sentToken = token;
   const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), form ? 120_000 : 30_000);
+  const timer = setTimeout(() => abort.abort(), form || binary ? 120_000 : 30_000);
   let status: number;
   let data: any;
   try {
@@ -32,13 +36,14 @@ export async function api<T = any>(path: string, { method = "GET", body, form }:
       signal: abort.signal,
       credentials: "omit",
       headers: {
-        Accept: "application/json",
+        Accept: binary ? "*/*" : "application/json",
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}),
       },
       body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
     status = res.status;
+    if (binary && res.ok) return await res.arrayBuffer();
     const text = await res.text();
     try { data = JSON.parse(text); } catch { data = {}; }
   } catch {
@@ -46,7 +51,7 @@ export async function api<T = any>(path: string, { method = "GET", body, form }:
   } finally {
     clearTimeout(timer);
   }
-  if (status >= 200 && status < 300) return data as T;
+  if (status >= 200 && status < 300) return data;
   if (status === 401 && sentToken && sentToken === token) {
     onSignedOut();
     throw new ApiError(t.errors.signedOut, status, data);
