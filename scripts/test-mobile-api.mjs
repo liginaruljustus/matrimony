@@ -63,7 +63,7 @@ const token2 = (await login(groom.profileId, groom.autoPassword)).data.token;
 // Every member GET the app needs: works with the token, refused without
 const GETS = ["/api/user/profile", "/api/activation", "/api/favorites", "/api/inbox",
   "/api/notifications", "/api/payments", "/api/contact-details",
-  "/api/settings/payment", "/api/chat", "/api/profile/edit-request", "/api/share-proof"];
+  "/api/settings/payment", "/api/profile/edit-request", "/api/share-proof"];
 await Promise.all(GETS.map(async (url) => {
   const [yes, no] = await Promise.all([api("GET", url, { token }), api("GET", url)]);
   check(`GET ${url} with token`, yes.status === 200, yes);
@@ -141,13 +141,7 @@ r = await report({ userId: bride.id, reason: "FAKE" });
 check("second open report refused", r.status === 409, r);
 
 // Block: the bride blocks the groom, and it works both ways
-r = await api("POST", "/api/chat/conversation", { token, body: { otherUserId: bride.id } });
-const conversationId = r.data.conversation?._id;
-const say = (t) => api("POST", "/api/chat", { token: t, body: { conversationId, body: "Hello" } });
-check("message before block", (await say(token)).status === 201);
-const outsider = await register("GROOM");
-const outsiderToken = (await login(outsider.profileId, outsider.autoPassword)).data.token;
-check("outsider can't write in a conversation", (await say(outsiderToken)).status === 404);
+check("chat is gone", (await api("GET", "/api/chat", { token })).status === 404);
 const seesBride = async () => (await api("GET", `/api/profiles/search?profileId=${bride.profileId}`, { token })).data.profiles?.length === 1;
 const openBride = async () => (await api("GET", `/api/profiles/${bride.id}`, { token })).status;
 check("profile page opens before block", (await openBride()) === 200);
@@ -163,7 +157,6 @@ check("blocked member isn't told", r.data.blocked?.length === 0, r);
 check("blocked: not in browse", !(await seesBride()));
 check("blocked: not in matches", !(await inMatches()).some((m) => m.userId === bride.id));
 check("blocked: profile page closed", (await openBride()) === 404);
-check("blocked: no messages", (await say(token)).status === 403 && (await say(brideToken)).status === 403);
 r = await api("GET", "/api/favorites", { token });
 check("blocked: favourite looks inactive, no details", r.data.favorites[0].isBrideFrozen && r.data.favorites[0].mdCard === null, r);
 r = await api("POST", "/api/payment/razorpay/order", { token, body: { tier: "FIRST", favoriteIds: [favoriteId] } });
@@ -203,6 +196,9 @@ check("delete with wrong password refused", (await remove("wrong")).status === 4
 await mongoose.connect(DB);
 const col = (name) => mongoose.connection.collection(name);
 const gid = new mongoose.Types.ObjectId(groom.id);
+// A message from before chat was removed
+const conversationId = (await col("conversations").insertOne({ participantAId: gid, participantBId: new mongoose.Types.ObjectId(bride.id) })).insertedId;
+await col("messages").insertOne({ conversationId, senderId: gid, body: "Hello" });
 const paid = (await col("payments").insertOne({ userId: gid, amount: 1, tier: "FIRST_PAYMENT", approvalStatus: "PENDING_ADMIN_REVIEW", payerPhone: "9123456781", transactionId: `t-${groom.id}` })).insertedId;
 check("delete while a payment is being checked refused", (await remove(groom.autoPassword)).status === 409);
 await col("payments").updateOne({ _id: paid }, { $set: { approvalStatus: "APPROVED" } });

@@ -170,6 +170,7 @@ const interestSchema = new Schema(
 );
 interestSchema.index({ senderId: 1, receiverId: 1 }, { unique: true });
 
+// Chat was removed; these stay so old messages can still be counted and deleted
 const conversationSchema = new Schema(
   {
     participantAId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },

@@ -108,11 +108,6 @@ export const matrimonyProfileSchema = z.object({
   if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["age"], message });
 });
 
-export const messageSchema = z.object({
-  conversationId: z.string().min(1),
-  body: z.string().min(1).max(1000),
-});
-
 // OTP flow — registration email verification
 export const sendOtpSchema = z.object({
   name:        z.string().min(2, "Name must have at least 2 characters"),

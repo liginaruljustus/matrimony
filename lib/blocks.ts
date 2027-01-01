@@ -1,7 +1,7 @@
 /**
  * Members blocking each other. A block works both ways: neither sees the other
- * in browse, matches or profile pages, and there are no new favourites, payments,
- * proposals or messages between them. The blocked member is never told; the
+ * in browse, matches or profile pages, and there are no new favourites, payments
+ * or proposals between them. The blocked member is never told; the
  * profile just looks inactive. Contact details already paid for stay available.
  */
 import { BlockModel } from "@/lib/models";

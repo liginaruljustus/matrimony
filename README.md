@@ -5,7 +5,7 @@ Full-stack matrimony web application built with:
 - Next.js 14 App Router + TypeScript
 - MongoDB + Mongoose data layer
 - NextAuth.js (credentials provider)
-- Zustand stores for auth/filter/chat/ui
+- Zustand stores for auth/filter/ui
 - Tailwind CSS
 - React Hook Form + Zod
 
@@ -16,7 +16,6 @@ Full-stack matrimony web application built with:
 - Global search filters with Zustand
 - Match suggestions API
 - Interest system
-- Chat module with cached local state
 - Admin dashboard
 
 ### Project Structure
