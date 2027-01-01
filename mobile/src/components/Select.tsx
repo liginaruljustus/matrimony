@@ -49,7 +49,7 @@ export function Select({ label, value, options, onChange, placeholder, disabled,
         {!disabled && <Feather name="chevron-down" size={18} color={colors.muted} />}
       </Pressable>
 
-      <Modal visible={open} animationType="slide" onRequestClose={close}>
+      <Modal visible={open} animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
         <SafeAreaProvider>
           <SafeAreaView style={s.sheet}>
             <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">

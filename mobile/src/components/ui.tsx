@@ -96,7 +96,7 @@ export function Input({ invalid, locked, style, ...props }: TextInputProps & { i
 
 export function Dialog({ visible, title, children, onClose }: { visible: boolean; title: string; children: ReactNode; onClose?: () => void }) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <View style={s.backdrop}><View accessibilityViewIsModal style={s.dialog}><Heading>{title}</Heading>{children}</View></View>
     </Modal>
   );

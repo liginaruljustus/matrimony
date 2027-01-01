@@ -13,3 +13,7 @@ Try it:
 
 On a real phone, set `EXPO_PUBLIC_API_URL` as explained in `.env.development`.
 `npm run typecheck` checks the code.
+
+If Expo Go opens the app but says "Can't reach Lura" on Android 17 or newer, allow Expo Go's local network permission (Settings > Apps > Expo Go > Permissions). Only local testing needs it.
+
+If `adb` hangs, another program is using its port 5037: set `ANDROID_ADB_SERVER_PORT=5038` before starting both the emulator and the app.
