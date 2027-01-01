@@ -42,7 +42,6 @@ export const config = {
     "/",
     "/dashboard/:path*",
     "/profiles/:path*",
-    "/chat/:path*",
     "/admin/:path*",
     "/favorites/:path*",
     "/matches/:path*",
