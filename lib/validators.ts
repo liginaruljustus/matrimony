@@ -35,6 +35,12 @@ export const profileSchema = z.object({
   bio: z.string().max(500).optional(),
 });
 
+/** Male 21, Female 18. Returns the message to show, or null when old enough. */
+export function underAgeMessage(age: number, gender: "MALE" | "FEMALE"): string | null {
+  const minAge = gender === "FEMALE" ? 18 : 21;
+  return age < minAge ? `Minimum age for ${gender === "FEMALE" ? "Female" : "Male"} is ${minAge} years` : null;
+}
+
 export const matrimonyProfileSchema = z.object({
   // Personal Details
   name: z.string().min(2).max(50),
@@ -98,14 +104,8 @@ export const matrimonyProfileSchema = z.object({
   expectations: z.string().max(1000).optional(),
   photos: z.array(z.string()).optional(),
 }).superRefine((data, ctx) => {
-  const minAge = data.gender === "FEMALE" ? 18 : 21;
-  if (data.age < minAge) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["age"],
-      message: `Minimum age for ${data.gender === "FEMALE" ? "Female" : "Male"} is ${minAge} years`,
-    });
-  }
+  const message = underAgeMessage(data.age, data.gender);
+  if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["age"], message });
 });
 
 export const messageSchema = z.object({
